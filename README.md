@@ -1,14 +1,10 @@
 ### M7 Grupo 5
 # Análisis de Trayectoria Balística con resistencia aerodinámica
 # Apartado 1. Calibración de la plataforma de lanzamiento
-#calibracion de la plataforma 
-#con linalg usando la funcion desde la libreria
 import numpy as np
 import matplotlib.pyplot as plt
 
-# ==========================================
-# DATOS DE PARTIDA - APARTADO 1
-# ==========================================
+### Datos de partida
 M_calib = np.array([
     [1.05,  0.02, -0.01],
     [0.01,  0.98,  0.03],
@@ -16,9 +12,7 @@ M_calib = np.array([
 ])
 V_medido = np.array([15.2, 4.5, 98.1])
 
-# ==========================================
-# DESARROLLO MATEMÁTICO (APARTADO 1)
-# ==========================================
+### Desarrollo matemático con numpy
 def resolver_acelerometro(M, v):
     """
     Resuelve el sistema lineal M * a = v utilizando numpy.linalg.solve
@@ -35,94 +29,74 @@ def resolver_acelerometro(M, v):
     
     return a_real
 
-# ==========================================
-# VISUALIZACIÓN CON MATPLOTLIB
-# ==========================================
+### Visualización en matplotlib
 def mostrar_grafica_apartado1():
     a_res = resolver_acelerometro(M_calib, V_medido)
-    
     fig, ax = plt.subplots(figsize=(8, 6))
-    
-    # Gráfica de barras para las componentes del vector de aceleración
-    ejes = ['Eje X ($a_x$)', 'Eje Y ($a_y$)', 'Eje Z ($a_z$)']
+
+#Gráfica de barras para las componentes del vector de aceleración
+    ejes = ['Eje X (ax)', 'Eje Y (ay)', 'Eje Z (az)']
     colores = ['#2b5c8f', '#d95f02', '#7570b3']
     barras = ax.bar(ejes, a_res, color=colores, width=0.5)
-    
     ax.set_title('Apartado 1: Calibración y Desacoplamiento del Acelerómetro 3D', fontsize=12, fontweight='bold')
-    ax.set_ylabel('Aceleración real [$m/s^2$]', fontsize=10)
+    ax.set_ylabel('Aceleración real [m/s2]', fontsize=10)
     ax.grid(axis='y', linestyle='--', alpha=0.7)
     
-    # Añadir valores numéricos encima de cada barra
+#Añadir valores numéricos encima de cada barra
     for barra in barras:
         altura = barra.get_height()
-        ax.annotate(f'{altura:.2f} $m/s^2$',
+        ax.annotate(f'{altura:.2f} m/s2',
                     xy=(barra.get_x() + barra.get_width() / 2, altura),
                     xytext=(0, 5),  # Desplazamiento vertical en puntos
                     textcoords="offset points",
                     ha='center', va='bottom', fontsize=9, fontweight='bold')
 
-    # Cuadro de texto con el reporte numérico oficial (Requisito de GUI)
+#Cuadro de texto con el reporte numérico oficial (Requisito de GUI)
     texto_res = (f"Resultados Numéricos:\n"
-                 f"• $a_x$ = {a_res[0]:.4f} $m/s^2$\n"
-                 f"• $a_y$ = {a_res[1]:.4f} $m/s^2$\n"
-                 f"• $a_z$ = {a_res[2]:.4f} $m/s^2$")
-    
+                 f"• ax = {a_res[0]:.4f} m/s2\n"
+                 f"• ay = {a_res[1]:.4f} m/s2\n"
+                 f"• az = {a_res[2]:.4f} m/s2")
     ax.text(0.03, 0.82, texto_res, transform=ax.transAxes, fontsize=10,
             bbox=dict(boxstyle='round,pad=0.5', facecolor='white', edgecolor='#cccccc', alpha=0.9))
-
     plt.tight_layout()
     plt.show()
-
-# Ejecución del script
-if __name__ == "__main__":
+    
+if __name__=="__main__":
     mostrar_grafica_apartado1()
-```[cite: 3, 4]
 
-def my_linalg.solve
+### Desarrollo matemático manual
 import numpy as np
 
 def mi_linalg_solve(A, b):
-    """
-    Implementación manual de lo que hace np.linalg.solve(A, b)
-    utilizando Eliminación Gaussiana con pivoteo parcial y sustitución hacia atrás.
-    """
     # Convertir a matrices flotantes para evitar divisiones enteras
     A = np.array(A, dtype=float)
     b = np.array(b, dtype=float)
-    
     n = len(b)
-    
     # 1. Crear la matriz aumentada [A | b] para operar juntas
     Ab = np.column_stack((A, b))
-    
     # 2. Eliminación hacia adelante (hacer ceros por debajo de la diagonal principal)
     for i in range(n):
         # Pivoteo parcial: buscar el mayor valor absoluto en la columna i (desde la fila i)
         max_row = i + np.argmax(np.abs(Ab[i:, i]))
-        
         # Intercambiar la fila actual con la fila del pivote máximo
         if max_row != i:
-            Ab[[i, max_row]] = Ab[[max_row, i]]
-            
+            Ab[[i, max_row]] = Ab[[max_row, i]] 
         # Comprobación de matriz singular (evitar división por cero)
         if np.abs(Ab[i, i]) < 1e-12:
             raise ValueError("La matriz es singular o tiene determinante cero; el sistema no tiene solución única.")
-        
         # Anular los elementos debajo del pivote en la columna i
         for j in range(i + 1, n):
             factor = Ab[j, i] / Ab[i, i]
             Ab[j, i:] -= factor * Ab[i, i:]
-            
     # 3. Sustitución hacia atrás (despejar las incógnitas x de abajo hacia arriba)
     x = np.zeros(n)
     for i in range(n - 1, -1, -1):
         # x[i] = (término independiente - suma de los productos conocidos) / coeficiente diagonal
         suma = np.dot(Ab[i, i+1:n], x[i+1:n])
         x[i] = (Ab[i, -1] - suma) / Ab[i, i]
-        
     return x
 
-#definiendo LU factorization
+### Desarrollo matemático con factorización LU
 import numpy as np
 from scipy.linalg import lu_factor, lu_solve
 
@@ -134,25 +108,20 @@ def resolver_acelerometro_lu(M, v):
     # 1. Realizar la descomposición LU de la matriz de calibración con pivoteo
     # Devuelve una tupla con los factores compactos y la información de los pivotes
     lu, piv = lu_factor(M)
-    
     # 2. Resolver el sistema lineal utilizando la descomposición previa
     a_real = lu_solve((lu, piv), v)
-    
     # Impresión con interpretación física en consola
     print("--- APARTADO 1: CALIBRACIÓN DEL ACELERÓMETRO (FACTORIZACIÓN LU) ---")
     print(f"Vector de aceleración real a = {a_real} m/s^2")
     print("Interpretación física: La factorización LU descompone la matriz de acoplamiento "
           "en matrices triangulares, optimizando el cálculo numérico para eliminar las "
           "interferencias cruzadas de los sensores y obtener con precisión la aceleración real[cite: 3].\n")
-    
     return a_real
 
-# Ejecución de la función
 if __name__ == "__main__":
     a_inicial = resolver_acelerometro_lu(M_calib, V_medido)
 
 def Test_LU_factorization(): 
-  
   A = array(
         [
           [1, 2],
@@ -160,24 +129,19 @@ def Test_LU_factorization():
        ]
        )
   b = array([1, 1]) 
-
-
   LU, piv = lu_factor(A)
   print("LU=", LU)
   print("pivot=", piv)
-
   x = lu_solve((LU, piv), b)
   print("x =", x, matmul(A,x)-b )
 
-  def Jacobi(A,b): 
-
+### Desarrollo matemático con jacobi
+ def Jacobi(A,b): 
     N = len(b)
     x, D, R = zeros(N), zeros(N), zeros((N,N))
     xn = 1 + x 
     tolerance = 1e-10
     k, max_iter = 0, 100
-
-  # Jacobi iteration
     for i in range(N): 
      for  j in range(N): 
        if i==j: 
@@ -185,39 +149,27 @@ def Test_LU_factorization():
           R[i,j] = 0 
        else:
           R[i,j] = A[i,j]
-   
     while norm(xn - x) > tolerance  and  k < max_iter: 
         x = xn
         xn = (b - dot(R, x)) / D
-      
-
     return x 
 
-def Gauss_Seidel(A, b):
+### Desarrollo matemático con Gauss Seidel
 
+def Gauss_Seidel(A, b):
     N = len(b)
     x1, x2, b1 = zeros(N), zeros(N), zeros(N)
     Error, tolerance = 1, 1e-10 
     k, max_iter = 0, 100
-
-  # Gauss Seidel iteration
     while Error > tolerance  and  k < max_iter: 
-
         x1[:] = x2[:]   # x1=x2 does not work 
         for i in range(N):
             b1[i] = b[i] - dot( A[i, i+1:], x1[i+1:] )  # old values  
-
         for i in range(N):
             x2[i]  = ( b1[i] - dot( A[i, :i], x2[:i] ) )/ A[i, i] 
-         
         Error = norm(x2-x1)
         k += 1
-
     return x2     
-
-
-
-
 
 # Apartado 2. Caracterización Aerodinámica 
 from numpy import array, polyfit, polyval, linspace, diag, transpose, matmul
