@@ -225,6 +225,7 @@ if __name__ == "__main__":
     Test_manual_regression()
 
 # Apartado 3. Modelo Atmosférico Local
+# Apartado 3. Modelo Atmosférico Local
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -340,10 +341,9 @@ def modelo_atmosferico():
     rhom_lagrange = np.zeros(M)
     rhom_numpy = np.zeros(M)
 
-    for i in range(M):
-        rhom_vandermonde[i] = my_vandermonde(altitudes_isa, densidades_isa, hm[i])
-        rhom_lagrange[i] = my_lagrange(altitudes_isa, densidades_isa, hm[i])
-        rhom_numpy[i] = numpy_lagrange(altitudes_isa, densidades_isa, hm[i])
+    rhom_vandermonde = my_vandermonde(altitudes_isa, densidades_isa, hm)
+    rhom_lagrange    = my_lagrange(altitudes_isa, densidades_isa, hm)
+    rhom_numpy       = numpy_lagrange(altitudes_isa, densidades_isa, hm)
 
     return (altitudes_isa, densidades_isa, hm,
             rhom_vandermonde, rhom_lagrange, rhom_numpy,
