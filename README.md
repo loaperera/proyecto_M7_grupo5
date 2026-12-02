@@ -355,11 +355,11 @@ def graficar_apartado3(altitudes_isa, densidades_isa, hm,
 
     # 1. Vandermonde: línea continua ancha y semitransparente de fondo (azul)
     plt.plot(hm, rhom_vandermonde, '-', linewidth=6.5, alpha=0.45, color='tab:blue',
-             label='Interpolación Vandermonde (my_vandermonde)')
+             label='Interpolación Vandermonde')
 
     # 2. Lagrange: línea discontinua más fina encima (naranja)
     plt.plot(hm, rhom_lagrange, '--', linewidth=2.2, color='tab:orange',
-             label='Interpolación Lagrange (my_lagrange)')
+             label='Interpolación Lagrange')
 
     # 3. NumPy: triángulos espaciados encima para no tapar las líneas (verde)
     plt.plot(hm, rhom_numpy, '^', markersize=6, markevery=7, color='tab:green',
@@ -475,7 +475,7 @@ def Radar_kinematics(t, x, y, metodo="centrada"):
 
     return Vx, Vy, V
 
-### 3. Gráfica y resultados del Apartado 4
+### 3. Gráfica y resultados
 
 def Plot_Apartado4(ax, t, x, y, ax_slider, ax_radio):
 
