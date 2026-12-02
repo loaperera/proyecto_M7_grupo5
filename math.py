@@ -218,7 +218,7 @@ def biseccion(f, a, b, tol=1e-10, itmax=200):
             b, fb = m, fm
         else:
             a, fa = m, fm
-    return m, historial, 
+    return m, historial, it
 
 def newton_raphson(f, df, x0, tol=1e-10, itmax=100):
     x = x0
