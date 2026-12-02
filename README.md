@@ -1,4 +1,4 @@
-### M7 Grupo 5
+## M7 Grupo 5
 # Análisis de Trayectoria Balística con resistencia aerodinámica
 # Apartado 1. Calibración de la plataforma de lanzamiento
 import numpy as np
