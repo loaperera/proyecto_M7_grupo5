@@ -1,7 +1,8 @@
-# proyecto_programacion
-# Apartado 1: Calibración de la plataforma de lanzamiento (Sistema Lineal)
+### M7 Grupo 5
+# Análisis de Trayectoria Balística con resistencia aerodinámica
+# Apartado 1. Calibración de la plataforma de lanzamiento 
 
-# Apartado 2: Caracterización Aerodinámica (Regresión Lineal)
+# Apartado 2. Caracterización Aerodinámica 
 from numpy import array, polyfit, polyval, linspace, diag, transpose, matmul
 from numpy.linalg import svd, solve  
 import matplotlib.pyplot as plt
@@ -54,7 +55,7 @@ def Test_manual_regression():
 if __name__ == "__main__":
     Test_manual_regression()
 
-# Apartado 3: Modelo Atmosférico Local (Interpolación 1D)
+# Apartado 3. Modelo Atmosférico Local 
 from numpy import array, linspace, zeros, dot
 import matplotlib.pyplot as plt
 
@@ -124,7 +125,7 @@ def test_apartado3():
 if __name__ == "__main__":
     test_apartado3()
     
-# Apartado 4: Cinemática a partir de Telemetría (Derivación Numérica)
+# Apartado 4. Cinemática a partir de Telemetría 
 
 ### Telemetría de Radar. Derivación numérica.
 
@@ -221,7 +222,7 @@ if __name__ == "__main__":
     slider = Plot_Apartado4(ax, t_tel, x_tel, y_tel, ax_slider)
     plt.show()
 
-# Apartado 5: Energía Disipada por la Atmósfera (Integración Numérica)
+# Apartado 5. Energía Disipada por la Atmósfera
 import numpy as np
 
 ### Método numpy para integración numérica
@@ -269,7 +270,7 @@ def Trapezoidal_rule(f, a, b, N):
 W_drag = Trapezoidal_rule(f_drag, 0, tf, N)
 print("Trabajo de la resistencia aerodinamica:", W_drag)
 
-# Apartado 6: Predicción del Impacto (Búsqueda de Raíces)
+# Apartado 6. Predicción del Impacto 
 
 import numpy as np
 from matplotlib.widgets import Slider
@@ -277,7 +278,7 @@ from matplotlib.widgets import Slider
 T0 = 5.0          # instante a partir del cual es valido el modelo (s)
 V_DEFECTO = 35.0  # coeficiente lineal de descenso del enunciado (m/s)
 
-# 1. Modelo y derivada analitica
+### Modelo y derivada analítica
 
 def altitud(t, v=V_DEFECTO):
     """Altitud y(t) en metros segun el modelo del equipo de aerodinamica."""
@@ -290,7 +291,7 @@ def derivada_altitud(t, v=V_DEFECTO):
     s = t - T0
     return -v + 30.0 * np.exp(-0.2 * s)
 
-# 2. Metodos de busqueda de raices (devuelven raiz, historial, iteraciones)
+### Métodos de busqueda de raíces (devuelven raíz, historial, iteraciones)
 
 def biseccion(f, a, b, tol=1e-10, itmax=200):
     """Biseccion: exige f(a)*f(b) < 0. Convergencia lineal pero garantizada."""
@@ -326,7 +327,7 @@ def newton_raphson(f, df, x0, tol=1e-10, itmax=100):
             break
     return x, historial, it
 
-# 3. Calculo con salida por consola
+### Cálculo con salida por consola
 
 def calcular_impacto(v=V_DEFECTO, a=T0, b=30.0, x0=12.0, verbose=True):
     """Calcula t_impacto con ambos metodos y los compara."""
@@ -351,7 +352,7 @@ def calcular_impacto(v=V_DEFECTO, a=T0, b=30.0, x0=12.0, verbose=True):
             "t_new": t_new, "hist_new": hist_new, "it_new": it_new,
             "v_impacto": df(t_new)}
 
-# 4. Vista de GUI
+### Vista de GUI
 
 def montar_vista(fig, rect_graf=(0.30, 0.30, 0.66, 0.62),
                  rect_slider=(0.30, 0.12, 0.55, 0.04),
@@ -395,7 +396,7 @@ def montar_vista(fig, rect_graf=(0.30, 0.30, 0.66, 0.62),
     dibujar(V_DEFECTO)
     return [ax, ax_sl], slider
 
-# Ejecucion independiente (prueba del apartado)
+### Ejecución independiente (prueba del apartado)
 
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
