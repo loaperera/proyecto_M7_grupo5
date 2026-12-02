@@ -129,6 +129,54 @@ def interpolacion_numpy(x, y, xp):
 
 # Derivación numérica
 
+def Derivatives_centrada(t, f):
+    """
+    Fórmula centrada (apuntes): df/dt(t_i) = (f[i+1] - f[i-1]) / (2*dt)
+    En los extremos usa adelantada (i=0) y retrasada (i=N).
+    """
+    N = len(t) - 1
+    dt = t[1] - t[0]
+    df = zeros(N+1)
+    df[0] = ( -3*f[0] + 4*f[1] - f[2] ) / ( 2*dt )
+    for i in range(1, N):
+        df[i] = ( f[i+1] - f[i-1] ) / ( 2*dt )
+    df[N] = ( 3*f[N] - 4*f[N-1] + f[N-2] ) / ( 2*dt )
+    return df
+
+def Derivatives_adelantada(t, f):
+    """
+    Fórmula adelantada / avanzada (apuntes): df/dt(t_i) = (-3*f[i] + 4*f[i+1] - f[i+2]) / (2*dt)
+    En los dos últimos nodos (N-1, N) cierra con retrasada al no haber puntos por delante.
+    """
+    N = len(t) - 1
+    dt = t[1] - t[0]
+    df = zeros(N+1)
+    for i in range(0, N-1):
+        df[i] = ( -3*f[i] + 4*f[i+1] - f[i+2] ) / ( 2*dt )
+    df[N-1] = ( 3*f[N-1] - 4*f[N-2] + f[N-3] ) / ( 2*dt )
+    df[N]   = ( 3*f[N]   - 4*f[N-1] + f[N-2] ) / ( 2*dt )
+    return df
+
+def Derivatives_retrasada(t, f):
+    """
+    Fórmula retrasada (apuntes): df/dt(t_i) = (3*f[i] - 4*f[i-1] + f[i-2]) / (2*dt)
+    En los dos primeros nodos (0, 1) inicia con adelantada al no haber puntos por detrás.
+    """
+    N = len(t) - 1
+    dt = t[1] - t[0]
+    df = zeros(N+1)
+    df[0] = ( -3*f[0] + 4*f[1] - f[2] ) / ( 2*dt )
+    df[1] = ( -3*f[1] + 4*f[2] - f[3] ) / ( 2*dt )
+    for i in range(2, N+1):
+        df[i] = ( 3*f[i] - 4*f[i-1] + f[i-2] ) / ( 2*dt )
+    return df
+
+def Derivatives_numpy(t, f):
+    """
+    Derivada numérica estándar con NumPy (np.gradient).
+    """
+    return gradient(f, t)
+
 # Integración numérica
 
 def Numpy_integration(f, t):
