@@ -394,7 +394,6 @@ from numpy import zeros, linspace, array, sqrt, sin, gradient
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider, RadioButtons
 
-
 ### 1. Derivadas numéricas (diferencias finitas de 3 puntos - orden 2).
 
 def Derivatives_centrada(t, f):
@@ -475,7 +474,6 @@ def Radar_kinematics(t, x, y, metodo="centrada"):
     V = sqrt( Vx**2 + Vy**2 )
 
     return Vx, Vy, V
-
 
 ### 3. Gráfica y resultados del Apartado 4
 
