@@ -387,18 +387,25 @@ if __name__ == "__main__":
     datos_atmosfera = modelo_atmosferico()
     graficar_apartado3(*datos_atmosfera)
 
-# Apartado 4. Cinemática a partir de Telemetría 
+
+
+
+# Apartado 4: Cinemática a partir de Telemetría (Derivación Numérica)
 
 ### Telemetría de Radar. Derivación numérica.
 
-from numpy import zeros, linspace, array, sqrt, sin
+from numpy import zeros, linspace, array, sqrt, sin, gradient
 import matplotlib.pyplot as plt
-from matplotlib.widgets import Slider
+from matplotlib.widgets import Slider, RadioButtons
 
-### Derivada numérica (diferencias finitas).
 
-def Derivatives(t, f):
+### 1. Derivadas numéricas (diferencias finitas de 3 puntos - orden 2).
 
+def Derivatives_centrada(t, f):
+    """
+    Fórmula centrada (apuntes): df/dt(t_i) = (f[i+1] - f[i-1]) / (2*dt)
+    En los extremos usa adelantada (i=0) y retrasada (i=N).
+    """
     N = len(t) - 1
     dt = t[1] - t[0]
     df = zeros(N+1)
@@ -409,41 +416,101 @@ def Derivatives(t, f):
     df[N] = ( 3*f[N] - 4*f[N-1] + f[N-2] ) / ( 2*dt )
 
     return df
-    
-### Velocidades a partir de telemetría del radar.
 
-def Radar_kinematics(t, x, y):
 
-    Vx = Derivatives(t, x)
-    Vy = Derivatives(t, y)
-    V  = sqrt( Vx**2 + Vy**2 )
+def Derivatives_adelantada(t, f):
+    """
+    Fórmula adelantada / avanzada (apuntes): df/dt(t_i) = (-3*f[i] + 4*f[i+1] - f[i+2]) / (2*dt)
+    En los dos últimos nodos (N-1, N) cierra con retrasada al no haber puntos por delante.
+    """
+    N = len(t) - 1
+    dt = t[1] - t[0]
+    df = zeros(N+1)
+
+    for i in range(0, N-1):
+        df[i] = ( -3*f[i] + 4*f[i+1] - f[i+2] ) / ( 2*dt )
+    df[N-1] = ( 3*f[N-1] - 4*f[N-2] + f[N-3] ) / ( 2*dt )
+    df[N]   = ( 3*f[N]   - 4*f[N-1] + f[N-2] ) / ( 2*dt )
+
+    return df
+
+
+def Derivatives_retrasada(t, f):
+    """
+    Fórmula retrasada (apuntes): df/dt(t_i) = (3*f[i] - 4*f[i-1] + f[i-2]) / (2*dt)
+    En los dos primeros nodos (0, 1) inicia con adelantada al no haber puntos por detrás.
+    """
+    N = len(t) - 1
+    dt = t[1] - t[0]
+    df = zeros(N+1)
+
+    df[0] = ( -3*f[0] + 4*f[1] - f[2] ) / ( 2*dt )
+    df[1] = ( -3*f[1] + 4*f[2] - f[3] ) / ( 2*dt )
+    for i in range(2, N+1):
+        df[i] = ( 3*f[i] - 4*f[i-1] + f[i-2] ) / ( 2*dt )
+
+    return df
+
+
+def Derivatives_numpy(t, f):
+    """
+    Derivada numérica estándar con NumPy (np.gradient).
+    """
+    return gradient(f, t)
+
+
+### 2. Velocidades a partir de telemetría del radar.
+
+def Radar_kinematics(t, x, y, metodo="centrada"):
+
+    if metodo == "centrada":
+        Vx = Derivatives_centrada(t, x)
+        Vy = Derivatives_centrada(t, y)
+    elif metodo == "adelantada":
+        Vx = Derivatives_adelantada(t, x)
+        Vy = Derivatives_adelantada(t, y)
+    elif metodo == "retrasada":
+        Vx = Derivatives_retrasada(t, x)
+        Vy = Derivatives_retrasada(t, y)
+    elif metodo == "numpy":
+        Vx = Derivatives_numpy(t, x)
+        Vy = Derivatives_numpy(t, y)
+
+    V = sqrt( Vx**2 + Vy**2 )
 
     return Vx, Vy, V
 
-### Gráfica y resultados del Apartado 4
 
-def Plot_Apartado4(ax, t, x, y, ax_slider):
+### 3. Gráfica y resultados del Apartado 4
 
-    Vx, Vy, V = Radar_kinematics(t, x, y)
+def Plot_Apartado4(ax, t, x, y, ax_slider, ax_radio):
+
+    Vx_c, Vy_c, V_c = Radar_kinematics(t, x, y, "centrada")
+    Vx_a, Vy_a, V_a = Radar_kinematics(t, x, y, "adelantada")
+    Vx_r, Vy_r, V_r = Radar_kinematics(t, x, y, "retrasada")
+    Vx_n, Vy_n, V_n = Radar_kinematics(t, x, y, "numpy")
 
     print("\nApartado 4: Cinemática del Radar")
-    print(48*"-")
-    print(f"{'t (s)':<10s}{'Vx (m/s)':<13s}{'Vy (m/s)':<13s}{'V (m/s)':<13s}")
-    print(48*"-")
+    print(82*"-")
+    print(f"{'t (s)':<8s}{'Vx_cent':<11s}{'Vy_cent':<11s}{'V_cent':<11s}{'V_adel':<11s}{'V_retras':<11s}{'V_numpy':<11s}")
+    print(82*"-")
 
     for i in range(len(t)):
-        print(f"{t[i]:<10.2f}{Vx[i]:<13.2f}{Vy[i]:<13.2f}{V[i]:<13.2f}")
+        print(f"{t[i]:<8.2f}{Vx_c[i]:<11.2f}{Vy_c[i]:<11.2f}{V_c[i]:<11.2f}"
+              f"{V_a[i]:<11.2f}{V_r[i]:<11.2f}{V_n[i]:<11.2f}")
     
-    print(48*"-")
-    print("Velocidad inicial =", round(V[0], 2), "m/s")
-    print("Velocidad en apogeo =", round(V[9], 2), "m/s")
-    print("Velocidad final =", round(V[-1], 2), "m/s")
-    print("Sentido físico: Vx disminuye por la resistencia del aire y Vy es 0 en el apogeo (t=4.5 s).\n")
+    print(82*"-")
+    print("Velocidad inicial =", round(V_c[0], 2), "m/s")
+    print("Velocidad en apogeo =", round(V_c[9], 2), "m/s")
+    print("Velocidad final =", round(V_c[-1], 2), "m/s")
+    print("Sentido físico: Vx disminuye considerablemente por la resistencia del aire y Vy es 0 en el apogeo (t=4.5 s).\n")
 
-### Gráfica inicial
+    metodo_actual = ["centrada"]
+
+    ### Gráfica inicial
     def draw_plot(eps):
         perturbacion = eps * sin(3.0 * t)
-        Vx_new, Vy_new, V_new = Radar_kinematics(t, x + perturbacion, y + perturbacion)
+        Vx_new, Vy_new, V_new = Radar_kinematics(t, x + perturbacion, y + perturbacion, metodo=metodo_actual[0])
 
         ax.clear()
         ax.plot(t, Vx_new, ".-", label="Vx")
@@ -451,37 +518,55 @@ def Plot_Apartado4(ax, t, x, y, ax_slider):
         ax.plot(t, V_new,  ".-", label="V")
         ax.set_xlabel("t (s)")
         ax.set_ylabel("Velocidad (m/s)")
-        ax.set_title("Apartado 4: Cinemática del Radar")
+        ax.set_title(f"Cinemática del Radar con Perturbación ({metodo_actual[0].capitalize()})")
         ax.legend()
         ax.grid()
 
-        texto = f"V0 = {V_new[0]:.2f} m/s | V_apogeo = {V_new[9]:.2f} m/s | Vf = {V_new[-1]:.2f} m/s ($\\varepsilon$ = {eps:.1f} m)\nSentido físico: Vx baja por el drag y Vy = 0 en el apogeo."
+        texto = (
+            f"V0 = {V_new[0]:.2f} m/s | V_apogeo = {V_new[9]:.2f} m/s | Vf = {V_new[-1]:.2f} m/s ($\\varepsilon$ = {eps:.1f} m)\n"
+            f"Sentido físico: Vx baja por el drag y Vy = 0 en el apogeo."
+        )
         ax.text(0.05, 0.05, texto, transform=ax.transAxes, bbox=dict(facecolor="white", alpha=0.8))
 
     draw_plot(0.0)
 
-### Slider de perturbación (para modificar el error de lectura del radar (epsilon en metros))
+    ### Slider de perturbación, para modificar el error de lectura del radar (epsilon en metros).
     ax_slider.clear()
     slider_epsilon = Slider(ax_slider, "Error radar (m) ", 0.0, 3.0, valinit=0.0, valstep=0.2)
 
-### Recálculo y actualización de las curvas en tiempo real
-   
+    ### Selector de tipo de derivación
+    ax_radio.clear()
+    radio_deriv = RadioButtons(ax_radio, ("centrada", "adelantada", "retrasada", "numpy"))
+
+    ### Recálculo y actualización de las curvas en tiempo real
     def update(val):
         draw_plot(slider_epsilon.val)
         plt.pause(0.01)
 
-    slider_epsilon.on_changed(update)
+    def update_radio(label):
+        metodo_actual[0] = label
+        draw_plot(slider_epsilon.val)
+        plt.pause(0.01)
 
-    return slider_epsilon
+    slider_epsilon.on_changed(update)
+    radio_deriv.on_clicked(update_radio)
+
+    return slider_epsilon, radio_deriv
+
 
 if __name__ == "__main__":
 
     t_tel = linspace(0, 8, 17)
     x_tel = array([0, 48, 93, 137, 178, 218, 256, 292, 326, 359, 390, 419, 448, 474, 500, 524, 547])
     y_tel = array([0, 85, 160, 225, 280, 325, 360, 385, 400, 405, 400, 385, 360, 325, 280, 225, 160])
-    fig, ax = plt.subplots()
-    ax_slider = plt.axes([0.22, 0.02, 0.63, 0.03])
-    slider = Plot_Apartado4(ax, t_tel, x_tel, y_tel, ax_slider)
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    plt.subplots_adjust(left=0.1, bottom=0.18, right=0.78)
+
+    ax_slider = plt.axes([0.18, 0.03, 0.55, 0.03])
+    ax_radio  = plt.axes([0.80, 0.45, 0.17, 0.22])
+
+    slider, radio = Plot_Apartado4(ax, t_tel, x_tel, y_tel, ax_slider, ax_radio)
     plt.show()
 
 # Apartado 5. Energía Disipada por la Atmósfera
