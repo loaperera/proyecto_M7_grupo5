@@ -1,4 +1,5 @@
 import numpy as np
+from numpy import array, polyfit, polyval, linspace, diag, transpose, matmul
 from scipy.linalg import lu_factor, lu_solve
 
 # Sistemas lineales
