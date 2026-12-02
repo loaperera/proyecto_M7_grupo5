@@ -55,5 +55,20 @@ def trabajo_total():
 
 # Predicción del impacto
 
+def altitud(t, v=35.0):
+  """Altitud y(t) en metros segun el modelo del equipo de aerodinamica."""
+  T0 = 5.0
+  s = t - T0
+  return 400.0 - v * s - 150.0 * np.exp(-0.2 * s)
 
-  
+def derivada_altitud(t, v=35.0):
+  """y'(t) analitica = velocidad vertical (m/s). Evita diferencias finitas."""
+  T0 = 5.0
+  s = t - T0
+  return -v + 30.0 * np.exp(-0.2 * s)
+
+def calcular_instante_impacto():
+  f = lambda t: altitud(t, v)
+  df = lambda t: derivada_altitud(t, v)
+  t, hist, it = biseccion(f, a=5.0, b=30.0)
+  return t
