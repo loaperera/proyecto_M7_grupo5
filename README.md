@@ -225,7 +225,6 @@ if __name__ == "__main__":
     Test_manual_regression()
 
 # Apartado 3. Modelo Atmosférico Local
-# Apartado 3. Modelo Atmosférico Local
 import numpy as np
 import matplotlib.pyplot as plt
 
