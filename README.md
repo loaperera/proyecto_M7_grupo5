@@ -224,76 +224,204 @@ def Test_manual_regression():
 if __name__ == "__main__":
     Test_manual_regression()
 
-# Apartado 3. Modelo Atmosférico Local 
-from numpy import array, linspace, zeros, dot
+# Apartado 3. Modelo Atmosférico Local
+import numpy as np
 import matplotlib.pyplot as plt
 
-### Evaluación de los polinomios de Lagrange y sus derivadas en xp.
-def Lagrange_polynomials(x, xp):
 
-### Evaluamos los polinomios de Lagrange y sus derivadas en xp a partir de los nodos x.
-    N = len(x) - 1
-    Lagrange = zeros((N+1, N+1, N+1))
+# --------------------------------------------------
+# 1. INTERPOLACION DE VANDERMONDE
+# --------------------------------------------------
 
-### j indica cada uno de los distintos polinomios de Lagrange
-    for j in range(N+1):
-### El polinomio de Lagrange j de orden 0 es igual a 1
-        Lagrange[0, j, 0] = 1
-        n = 1
-        for i in range(N+1):
+def interpolacion_vandermonde(x, y, xp):
+
+    n = len(x)
+
+    # Construimos la matriz de Vandermonde
+    V = np.vander(x, N=n, increasing=True)
+
+    # Resolvemos el sistema V*a = y
+    coeficientes = np.linalg.solve(V, y)
+
+    # Evaluamos el polinomio en xp
+    resultado = np.polynomial.polynomial.polyval(xp, coeficientes)
+
+    return resultado
+
+
+# --------------------------------------------------
+# 2. INTERPOLACION DE LAGRANGE
+# --------------------------------------------------
+
+def interpolacion_lagrange(x, y, xp):
+
+    n = len(x)
+    resultado = 0.0
+
+    for j in range(n):
+
+        # Construimos el polinomio base de Lagrange
+        L = 1.0
+
+        for i in range(n):
             if i != j:
-### El orden del polinomio aumenta solo cuando se considera el nodo x[i] (i != j)
-                for k in range(N, -1, -1): # k es el orden de derivación
-                    Lagrange[k, j, n] = ( Lagrange[k, j, n-1] * (xp - x[i]) + k * Lagrange[k-1, j, n-1] ) / ( x[j] - x[i] )
-                n = n + 1
-    return Lagrange[:, :, n-1]
+                L = L * (xp - x[i]) / (x[j] - x[i])
 
-### Interpolación 1D de la densidad ISA en una altitud objetivo.
-def interpolar_densidad_isa(altitudes_isa, densidades_isa, h_objetivo):
-    L = Lagrange_polynomials(altitudes_isa, h_objetivo)
-    return dot(L[0, :], densidades_isa)
+        resultado += y[j] * L
 
-### Calcula la densidad del aire en el apogeo (h = 405 m) y genera la curva interpolada.
+    return resultado
+
+
+# --------------------------------------------------
+# 3. INTERPOLACION UTILIZANDO NUMPY
+# --------------------------------------------------
+
+def interpolacion_numpy(x, y, xp):
+
+    # Polinomio interpolante de grado n-1
+    coeficientes = np.polyfit(x, y, len(x) - 1)
+
+    # Evaluamos el polinomio
+    resultado = np.polyval(coeficientes, xp)
+
+    return resultado
+
+
+# --------------------------------------------------
+# 4. MODELO ATMOSFERICO
+# --------------------------------------------------
+
 def modelo_atmosferico():
-    
-### Atmósfera Estándar (ISA): Altitud (m) y Densidad (kg/m^3)
-    altitudes_isa = array([0, 500, 1000, 1500, 2000, 2500])
-    densidades_isa = array([1.225, 1.167, 1.112, 1.058, 1.007, 0.957])
 
-### Cálculo de la densidad en el apogeo
+    # Atmósfera Estándar ISA:
+    # Altitud (m) y densidad (kg/m^3)
+
+    altitudes_isa = np.array([0, 500, 1000, 1500, 2000, 2500])
+
+    densidades_isa = np.array([
+        1.225, 1.167, 1.112, 1.058, 1.007, 0.957
+    ])
+
+    # Altitud del apogeo
     h_apogeo = 405.0
-    rho_apogeo = interpolar_densidad_isa(altitudes_isa, densidades_isa, h_apogeo)
-    print("Densidad del aire en el apogeo (h = 405 m) =", rho_apogeo, "kg/m^3")
-    print("Interpretación física: A 405 m de altitud la densidad del aire disminuye ligeramente respecto al nivel del mar (1.225 kg/m^3), reduciendo la resistencia aerodinámica en el apogeo.")
 
-### Puntos del polinomio interpolante para representar la curva
+    # Calculamos la densidad con los tres métodos
+    rho_vandermonde = interpolacion_vandermonde(
+        altitudes_isa, densidades_isa, h_apogeo
+    )
+
+    rho_lagrange = interpolacion_lagrange(
+        altitudes_isa, densidades_isa, h_apogeo
+    )
+
+    rho_numpy = interpolacion_numpy(
+        altitudes_isa, densidades_isa, h_apogeo
+    )
+
+    print("DENSIDAD DEL AIRE EN EL APOGEO")
+    print("-----------------------------------")
+    print("Altitud:", h_apogeo, "m")
+    print("Vandermonde:", rho_vandermonde, "kg/m^3")
+    print("Lagrange:", rho_lagrange, "kg/m^3")
+    print("NumPy:", rho_numpy, "kg/m^3")
+
+    print("\nInterpretación física:")
+    print("A 405 m de altitud la densidad del aire es")
+    print("ligeramente inferior a la del nivel del mar.")
+    print("Esto reduce la resistencia aerodinámica.")
+
+    # --------------------------------------------------
+    # Puntos para representar las curvas
+    # --------------------------------------------------
+
     M = 100
-    hm = linspace(0, 2500, M)
-    rhom = zeros(M)
+    hm = np.linspace(0, 2500, M)
+
+    rhom_vandermonde = np.zeros(M)
+    rhom_lagrange = np.zeros(M)
+    rhom_numpy = np.zeros(M)
+
     for i in range(M):
-        rhom[i] = interpolar_densidad_isa(altitudes_isa, densidades_isa, hm[i])
 
-    return altitudes_isa, densidades_isa, hm, rhom, h_apogeo, rho_apogeo
+        rhom_vandermonde[i] = interpolacion_vandermonde(
+            altitudes_isa, densidades_isa, hm[i]
+        )
 
-### Validación
+        rhom_lagrange[i] = interpolacion_lagrange(
+            altitudes_isa, densidades_isa, hm[i]
+        )
+
+        rhom_numpy[i] = interpolacion_numpy(
+            altitudes_isa, densidades_isa, hm[i]
+        )
+
+    return (altitudes_isa, densidades_isa, hm,
+            rhom_vandermonde, rhom_lagrange, rhom_numpy,
+            h_apogeo, rho_vandermonde, rho_lagrange, rho_numpy)
+
+
+# --------------------------------------------------
+# 5. VALIDACION Y REPRESENTACION GRAFICA
+# --------------------------------------------------
+
 def test_apartado3():
-    altitudes_isa, densidades_isa, hm, rhom, h_apogeo, rho_apogeo = modelo_atmosferico()
 
-### Validación en un nodo conocido (h = 500 m -> rho = 1.167 kg/m^3)
-    rho_test = interpolar_densidad_isa(altitudes_isa, densidades_isa, 500.0)
-    print("Test validación en nodo h = 500 m (error) =", abs(rho_test - 1.167))
-### Representación gráfica
-    plt.plot(altitudes_isa, densidades_isa, 'o', label='Datos ISA')
-    plt.plot(hm, rhom, '-', label='Interpolante de Lagrange')
-    plt.plot(h_apogeo, rho_apogeo, 'rs', label='Apogeo (h = 405 m)')
+    (altitudes_isa, densidades_isa, hm,
+     rhom_vandermonde, rhom_lagrange, rhom_numpy,
+     h_apogeo, rho_vandermonde, rho_lagrange, rho_numpy) = modelo_atmosferico()
+
+    # Validación en un nodo conocido
+    rho_test = interpolacion_lagrange(
+        altitudes_isa, densidades_isa, 500.0
+    )
+
+    print("\nVALIDACION")
+    print("-----------------------------------")
+    print("Densidad conocida en h = 500 m: 1.167 kg/m^3")
+    print("Error de interpolación:", abs(rho_test - 1.167))
+
+    # Comparación entre métodos
+    print("\nDIFERENCIA ENTRE METODOS")
+    print("-----------------------------------")
+    print("Vandermonde - Lagrange:",
+          abs(rho_vandermonde - rho_lagrange))
+
+    print("Vandermonde - NumPy:",
+          abs(rho_vandermonde - rho_numpy))
+
+    # --------------------------------------------------
+    # Representación gráfica
+    # --------------------------------------------------
+
+    plt.figure(figsize=(10, 6))
+
+    plt.plot(altitudes_isa, densidades_isa, 'ko',
+             label='Datos ISA')
+
+    plt.plot(hm, rhom_vandermonde, '--',
+             label='Interpolación Vandermonde')
+
+    plt.plot(hm, rhom_lagrange, '-',
+             label='Interpolación Lagrange')
+
+    plt.plot(hm, rhom_numpy, ':',
+             label='Interpolación NumPy')
+
+    plt.plot(h_apogeo, rho_lagrange, 'rs',
+             label='Apogeo (h = 405 m)')
+
     plt.xlabel('Altitud h (m)')
     plt.ylabel('Densidad (kg/m^3)')
+    plt.title('Modelo Atmosférico Local')
+
+    plt.grid()
     plt.legend()
     plt.show()
 
+
 if __name__ == "__main__":
     test_apartado3()
-    
+
 # Apartado 4. Cinemática a partir de Telemetría 
 
 ### Telemetría de Radar. Derivación numérica.
