@@ -275,7 +275,7 @@ def my_lagrange(x, y, xp):
 
 def numpy_lagrange(x, y, xp):
     """
-    Interpolación polinómica utilizando NumPy puro (polyfit + polyval).
+    Interpolación polinómica utilizando NumPy.
     """
     # Polinomio interpolante de grado q = n - 1
     coeficientes = np.polyfit(x, y, len(x) - 1)
@@ -374,7 +374,7 @@ def graficar_apartado3(altitudes_isa, densidades_isa, hm,
 
     # 3. NumPy: triángulos espaciados encima para no tapar las líneas (verde)
     plt.plot(hm, rhom_numpy, '^', markersize=6, markevery=7, color='tab:green',
-             label='Interpolación NumPy (polyfit)')
+             label='Interpolación NumPy')
 
     # 4. Nodos ISA y punto de apogeo en primer plano
     plt.plot(altitudes_isa, densidades_isa, 'ko', markersize=7, zorder=5,
@@ -399,9 +399,6 @@ def graficar_apartado3(altitudes_isa, densidades_isa, hm,
 if __name__ == "__main__":
     datos_atmosfera = modelo_atmosferico()
     graficar_apartado3(*datos_atmosfera)
-
-
-
 
 # Apartado 4: Cinemática a partir de Telemetría (Derivación Numérica)
 
