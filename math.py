@@ -98,6 +98,35 @@ def polynomial(w, x):
 
 # Interpolación 
 
+def interpolacion_vandermonde(x, y, xp):
+    n = len(x)
+    # Construimos la matriz de Vandermonde
+    V = np.vander(x, N=n, increasing=True)
+    # Resolvemos el sistema V*a = y
+    coeficientes = np.linalg.solve(V, y)
+    # Evaluamos el polinomio en xp
+    res = np.polynomial.polynomial.polyval(xp, coeficientes)
+    return res
+    
+def interpolacion_lagrange(x, y, xp):
+    n = len(x)
+    res = 0.0
+    for j in range(n):
+        # Construimos el polinomio base de Lagrange
+        L = 1.0
+        for i in range(n):
+            if i != j:
+                L = L * (xp - x[i]) / (x[j] - x[i])
+        res += y[j] * L
+    return res
+
+def interpolacion_numpy(x, y, xp):
+    # Polinomio interpolante de grado n-1
+    coeficientes = np.polyfit(x, y, len(x) - 1)
+    # Evaluamos el polinomio
+    res = np.polyval(coeficientes, xp)
+    return res
+
 # Derivación numérica
 
 # Integración numérica
@@ -143,7 +172,6 @@ def biseccion(f, a, b, tol=1e-10, itmax=200):
     return m, historial, 
 
 def newton_raphson(f, df, x0, tol=1e-10, itmax=100):
-    """Newton-Raphson con derivada analitica. Convergencia cuadratica."""
     x = x0
     historial = [x]
     for it in range(1, itmax + 1):
