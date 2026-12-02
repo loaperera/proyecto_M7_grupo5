@@ -228,7 +228,7 @@ if __name__ == "__main__":
 import numpy as np
 import matplotlib.pyplot as plt
 
-#### 1. FUNCIONES MATEMÁTICAS 
+#### 1.FUNCIONES MATEMÁTICAS 
 
 def my_vandermonde(x, y, xp):
     """
@@ -342,7 +342,7 @@ def modelo_atmosferico():
             rhom_vandermonde, rhom_lagrange, rhom_numpy,
             h_apogeo, rho_lagrange)
 
-#### 3. REPRESENTACIÓN GRÁFICA
+#### 3.REPRESENTACIÓN GRÁFICA
 
 def graficar_apartado3(altitudes_isa, densidades_isa, hm,
                        rhom_vandermonde, rhom_lagrange, rhom_numpy,
@@ -380,7 +380,7 @@ def graficar_apartado3(altitudes_isa, densidades_isa, hm,
     plt.tight_layout()
     plt.show()
 
-#### 4. EJECUCIÓN PRINCIPAL (main)
+#### 4.EJECUCIÓN PRINCIPAL (main)
 
 if __name__ == "__main__":
     datos_atmosfera = modelo_atmosferico()
