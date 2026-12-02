@@ -224,7 +224,8 @@ def Test_manual_regression():
 if __name__ == "__main__":
     Test_manual_regression()
 
-# Apartado 3. Modelo Atmosférico Local (Todo en uno)
+# Apartado 3. Modelo Atmosférico Local
+# Apartado 3. Modelo Atmosférico Local
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -359,15 +360,27 @@ def graficar_apartado3(altitudes_isa, densidades_isa, hm,
                        h_apogeo, rho_apogeo):
     """
     Representa los datos ISA, los tres polinomios interpolantes
-    y la densidad calculada en el apogeo.
+    y la densidad calculada en el apogeo con estilos diferenciados.
     """
     plt.figure(figsize=(10, 6))
 
-    plt.plot(altitudes_isa, densidades_isa, 'ko', label='Datos ISA')
-    plt.plot(hm, rhom_vandermonde, '--', linewidth=2.5, label='Interpolación Vandermonde (my_vandermonde)')
-    plt.plot(hm, rhom_lagrange, '-', linewidth=1.8, label='Interpolación Lagrange (my_lagrange)')
-    plt.plot(hm, rhom_numpy, ':', linewidth=2.5, label='Interpolación NumPy (polyfit)')
-    plt.plot(h_apogeo, rho_apogeo, 'rs', markersize=8, label=f'Apogeo (h = {h_apogeo} m)')
+    # 1. Vandermonde: línea continua ancha y semitransparente de fondo (azul)
+    plt.plot(hm, rhom_vandermonde, '-', linewidth=6.5, alpha=0.45, color='tab:blue',
+             label='Interpolación Vandermonde (my_vandermonde)')
+
+    # 2. Lagrange: línea discontinua más fina encima (naranja)
+    plt.plot(hm, rhom_lagrange, '--', linewidth=2.2, color='tab:orange',
+             label='Interpolación Lagrange (my_lagrange)')
+
+    # 3. NumPy: triángulos espaciados encima para no tapar las líneas (verde)
+    plt.plot(hm, rhom_numpy, '^', markersize=6, markevery=7, color='tab:green',
+             label='Interpolación NumPy (polyfit)')
+
+    # 4. Nodos ISA y punto de apogeo en primer plano
+    plt.plot(altitudes_isa, densidades_isa, 'ko', markersize=7, zorder=5,
+             label='Datos ISA')
+    plt.plot(h_apogeo, rho_apogeo, 'rs', markersize=9, zorder=6,
+             label=f'Apogeo (h = {h_apogeo} m)')
 
     plt.xlabel('Altitud h (m)')
     plt.ylabel('Densidad $\\rho$ (kg/m$^3$)')
