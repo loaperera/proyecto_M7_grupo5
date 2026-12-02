@@ -225,14 +225,10 @@ if __name__ == "__main__":
     Test_manual_regression()
 
 # Apartado 3. Modelo Atmosférico Local
-# Apartado 3. Modelo Atmosférico Local
 import numpy as np
 import matplotlib.pyplot as plt
 
-
-# ==============================================================================
-# 1. FUNCIONES MATEMÁTICAS (maths)
-# ==============================================================================
+#### 1. FUNCIONES MATEMÁTICAS 
 
 def my_vandermonde(x, y, xp):
     """
@@ -285,10 +281,7 @@ def numpy_lagrange(x, y, xp):
 
     return resultado
 
-
-# ==============================================================================
-# 2. MODELO ATMOSFÉRICO Y VALIDACIÓN (physics)
-# ==============================================================================
+#### 2. MODELO ATMOSFÉRICO Y VALIDACIÓN 
 
 def modelo_atmosferico():
     """
@@ -349,10 +342,7 @@ def modelo_atmosferico():
             rhom_vandermonde, rhom_lagrange, rhom_numpy,
             h_apogeo, rho_lagrange)
 
-
-# ==============================================================================
-# 3. REPRESENTACIÓN GRÁFICA (gui)
-# ==============================================================================
+#### 3. REPRESENTACIÓN GRÁFICA
 
 def graficar_apartado3(altitudes_isa, densidades_isa, hm,
                        rhom_vandermonde, rhom_lagrange, rhom_numpy,
@@ -390,10 +380,7 @@ def graficar_apartado3(altitudes_isa, densidades_isa, hm,
     plt.tight_layout()
     plt.show()
 
-
-# ==============================================================================
-# 4. EJECUCIÓN PRINCIPAL (main)
-# ==============================================================================
+#### 4. EJECUCIÓN PRINCIPAL (main)
 
 if __name__ == "__main__":
     datos_atmosfera = modelo_atmosferico()
