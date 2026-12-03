@@ -1,4 +1,6 @@
 import math
+import numpy as np
+from numpy import array, dot, gradient, interp, polyfit, polyval, linspace, diag, sqrt, transpose, matmul, zeros
 
 # Calibración de la plataforma de lanzamiento
 
@@ -42,6 +44,7 @@ def f_drag():
   Vx = componentes_velocidad()[0]
   Vy = componentes_velocidad()[1]
   t_tel = np.linspace(0, 8, 17)
+  t = np.linspace(0, 8, 17)
   Vx_t = interp(t, t_tel, Vx)
   Vy_t = interp(t, t_tel, Vy)
   v = sqrt(Vx_t**2 + Vy_t**2)
@@ -51,6 +54,7 @@ def f_drag():
 
 def trabajo_total():
   f_drag = f_drag()
+  t = np.linspace(0, 8, 17)
   W_drag = Numpy_integration(f_drag, t)
 
 # Predicción del impacto
@@ -68,7 +72,7 @@ def derivada_altitud(t, v=35.0):
   return -v + 30.0 * np.exp(-0.2 * s)
 
 def calcular_instante_impacto():
-  f = lambda t: altitud(t, v)
-  df = lambda t: derivada_altitud(t, v)
+  f = lambda t: altitud(t, v=35.0)
+  df = lambda t: derivada_altitud(t, v=35.0)
   t, hist, it = biseccion(f, a=5.0, b=30.0)
   return t
