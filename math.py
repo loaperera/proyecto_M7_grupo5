@@ -1,6 +1,7 @@
 import numpy as np
-from numpy import array, polyfit, polyval, linspace, diag, transpose, matmul
-from scipy.linalg import lu_factor, lu_solve
+from numpy import array, dot, gradient, interp, polyfit, polyval, linspace, diag, sqrt, transpose, matmul, zeros
+import scipy
+from scipy.linalg import lu_factor, lu_solve, solve
 
 # Sistemas lineales
 
@@ -45,7 +46,7 @@ def factorizacion_lu(A, b):
     x = lu_solve((lu, piv), b)
     return x
 
- def my_Jacobi(A,b): 
+def my_Jacobi(A,b): 
     N = len(b)
     x, D, R = zeros(N), zeros(N), zeros((N,N))
     xn = 1 + x 
@@ -58,7 +59,7 @@ def factorizacion_lu(A, b):
           R[i,j] = 0 
        else:
           R[i,j] = A[i,j]
-    while norm(xn - x) > tolerance  and  k < max_iter: 
+    while np.norm(xn - x) > tolerance  and  k < max_iter: 
         x = xn
         xn = (b - dot(R, x)) / D
     return x 
@@ -74,7 +75,7 @@ def Gauss_Seidel(A, b):
             b1[i] = b[i] - dot( A[i, i+1:], x1[i+1:] )  # old values  
         for i in range(N):
             x2[i]  = ( b1[i] - dot( A[i, :i], x2[:i] ) )/ A[i, i] 
-        Error = norm(x2-x1)
+        Error = np.norm(x2-x1)
         k += 1
     return x2   
 
