@@ -234,3 +234,19 @@ def newton_raphson(f, df, x0, tol=1e-10, itmax=100):
         if abs(dx) < tol:
             break
     return x, historial, it
+
+def secante(f, x0, x1, tol=1e-10, itmax=100):
+    f0, f1 = f(x0), f(x1)
+    historial = [x0, x1]
+    for it in range(1, itmax + 1):
+        if f1 == f0:
+            raise ZeroDivisionError("f(t_n) == f(t_n-1): la secante no puede continuar.")
+        dx = -f1 * (x1 - x0) / (f1 - f0)
+        x0, f0 = x1, f1
+        x1 += dx
+        f1 = f(x1)
+        historial.append(x1)
+        if abs(dx) < tol:
+            return x1, historial, it
+    print("Aviso: la secante no convergio en", itmax, "iteraciones")
+    return x1, historial, itmax
