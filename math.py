@@ -59,7 +59,7 @@ def my_Jacobi(A,b):
           R[i,j] = 0 
        else:
           R[i,j] = A[i,j]
-    while np.norm(xn - x) > tolerance  and  k < max_iter: 
+    while np.linalg.norm(xn - x) > tolerance  and  k < max_iter: 
         x = xn
         xn = (b - dot(R, x)) / D
     return x 
@@ -75,7 +75,7 @@ def Gauss_Seidel(A, b):
             b1[i] = b[i] - dot( A[i, i+1:], x1[i+1:] )  # old values  
         for i in range(N):
             x2[i]  = ( b1[i] - dot( A[i, :i], x2[:i] ) )/ A[i, i] 
-        Error = np.norm(x2-x1)
+        Error = np.linalg.norm(x2-x1)
         k += 1
     return x2   
 
