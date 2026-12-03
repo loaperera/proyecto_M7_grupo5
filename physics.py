@@ -53,9 +53,10 @@ def f_drag():
   return 0.5 * CDA * rho_apogeo * v**3
 
 def trabajo_total():
-  f_drag = f_drag()
+  f = f_drag()
   t = np.linspace(0, 8, 17)
-  W_drag = Numpy_integration(f_drag, t)
+  W_drag = Numpy_integration(f, t)
+  return W_drag
 
 # Predicción del impacto
 
