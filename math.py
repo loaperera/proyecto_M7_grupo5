@@ -1,5 +1,4 @@
 import numpy as np
-from numpy import array, dot, gradient, interp, polyfit, polyval, linspace, diag, sqrt, transpose, matmul, zeros
 import scipy
 from scipy.linalg import lu_factor, lu_solve, solve
 
@@ -48,7 +47,7 @@ def factorizacion_lu(A, b):
 
 def my_Jacobi(A,b): 
     N = len(b)
-    x, D, R = zeros(N), zeros(N), zeros((N,N))
+    x, D, R = np.zeros(N), np.zeros(N), np.zeros((N,N))
     xn = 1 + x 
     tolerance = 1e-10
     k, max_iter = 0, 100
@@ -61,20 +60,20 @@ def my_Jacobi(A,b):
           R[i,j] = A[i,j]
     while np.linalg.norm(xn - x) > tolerance  and  k < max_iter: 
         x = xn
-        xn = (b - dot(R, x)) / D
+        xn = (b - np.dot(R, x)) / D
     return x 
 
 def Gauss_Seidel(A, b):
     N = len(b)
-    x1, x2, b1 = zeros(N), zeros(N), zeros(N)
+    x1, x2, b1 = np.zeros(N), np.zeros(N), np.zeros(N)
     Error, tolerance = 1, 1e-10 
     k, max_iter = 0, 100
     while Error > tolerance  and  k < max_iter: 
         x1[:] = x2[:]   # x1=x2 does not work 
         for i in range(N):
-            b1[i] = b[i] - dot( A[i, i+1:], x1[i+1:] )  # old values  
+            b1[i] = b[i] - np.dot( A[i, i+1:], x1[i+1:] )  # old values  
         for i in range(N):
-            x2[i]  = ( b1[i] - dot( A[i, :i], x2[:i] ) )/ A[i, i] 
+            x2[i]  = ( b1[i] - np.dot( A[i, :i], x2[:i] ) )/ A[i, i] 
         Error = np.linalg.norm(x2-x1)
         k += 1
     return x2   
@@ -82,17 +81,17 @@ def Gauss_Seidel(A, b):
 # Regresión lineal
 
 def Numpy_regression(x, y):
-    m = polyfit(x, y, deg=1)
+    m = np.polyfit(x, y, deg=1)
     res = m[0]
     return res
 
 def Vandermonde(x, N, M):
-    return array([[x[j]**i for i in range(1, N+1)] for j in range(M)])
+    return np.array([[x[j]**i for i in range(1, N+1)] for j in range(M)])
 
 def my_regression(x, y, N):
     M = len(x)
     A = Vandermonde(x, N, M)
-    return solve(matmul(transpose(A), A), matmul(transpose(A), y))
+    return np.linalg.solve(np.dot(A.T, A), np.dot(A.T, y))
 
 def polynomial(w, x):
     N = len(w)
@@ -138,7 +137,7 @@ def Derivatives_centrada(t, f):
     """
     N = len(t) - 1
     dt = t[1] - t[0]
-    df = zeros(N+1)
+    df = np.zeros(N+1)
     df[0] = ( -3*f[0] + 4*f[1] - f[2] ) / ( 2*dt )
     for i in range(1, N):
         df[i] = ( f[i+1] - f[i-1] ) / ( 2*dt )
@@ -152,7 +151,7 @@ def Derivatives_adelantada(t, f):
     """
     N = len(t) - 1
     dt = t[1] - t[0]
-    df = zeros(N+1)
+    df = np.zeros(N+1)
     for i in range(0, N-1):
         df[i] = ( -3*f[i] + 4*f[i+1] - f[i+2] ) / ( 2*dt )
     df[N-1] = ( 3*f[N-1] - 4*f[N-2] + f[N-3] ) / ( 2*dt )
@@ -166,7 +165,7 @@ def Derivatives_retrasada(t, f):
     """
     N = len(t) - 1
     dt = t[1] - t[0]
-    df = zeros(N+1)
+    df = np.zeros(N+1)
     df[0] = ( -3*f[0] + 4*f[1] - f[2] ) / ( 2*dt )
     df[1] = ( -3*f[1] + 4*f[2] - f[3] ) / ( 2*dt )
     for i in range(2, N+1):
@@ -177,7 +176,7 @@ def Derivatives_numpy(t, f):
     """
     Derivada numérica estándar con NumPy (np.gradient).
     """
-    return gradient(f, t)
+    return np.gradient(f, t)
 
 # Integración numérica
 
@@ -186,7 +185,7 @@ def Numpy_integration(f, t):
   return res
 
 def partition(a, b, N):
-    return array([a + (b-a)/N * i for i in range(0, N+1)])
+    return np.array([a + (b-a)/N * i for i in range(0, N+1)])
 
 def Simpson_rule(f, a, b, N):
     x = partition(a,b,N)

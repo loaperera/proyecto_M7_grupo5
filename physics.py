@@ -1,6 +1,6 @@
 import math
+from math import Gauss, Numpy_regression, interpolacion_numpy, Derivatives_numpy, Numpy_integration, biseccion
 import numpy as np
-from numpy import array, dot, gradient, interp, polyfit, polyval, linspace, diag, sqrt, transpose, matmul, zeros
 
 # Calibración de la plataforma de lanzamiento
 
@@ -35,7 +35,7 @@ def componentes_velocidad():
   y_tel = np.array([0,85,160,225,280,325,360,385,400,405,400,385,360,325,280,225,160])
   Vx = Derivatives_numpy(t_tel, x_tel)
   Vy = Derivatives_numpy(t_tel, y_tel)
-  V = sqrt( Vx**2 + Vy**2 )
+  V = np.sqrt( Vx**2 + Vy**2 )
   return(Vx, Vy, V)
 
 # Energía disipada por la atmósfera
@@ -45,9 +45,9 @@ def f_drag():
   Vy = componentes_velocidad()[1]
   t_tel = np.linspace(0, 8, 17)
   t = np.linspace(0, 8, 17)
-  Vx_t = interp(t, t_tel, Vx)
-  Vy_t = interp(t, t_tel, Vy)
-  v = sqrt(Vx_t**2 + Vy_t**2)
+  Vx_t = np.interp(t, t_tel, Vx)
+  Vy_t = np.interp(t, t_tel, Vy)
+  v = np.sqrt(Vx_t**2 + Vy_t**2)
   CDA = calcular_parametro_CDA()
   rho_apogeo = densidad_aire_apogeo()
   return 0.5 * CDA * rho_apogeo * v**3
