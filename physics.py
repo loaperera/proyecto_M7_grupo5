@@ -1,6 +1,5 @@
-import math
-from math import Gauss, Numpy_regression, interpolacion_numpy, Derivatives_numpy, Numpy_integration, biseccion
 import numpy as np
+from maths import Gauss, Numpy_regression, interpolacion_numpy, Derivatives_numpy, Numpy_integration, biseccion
 
 # Calibración de la plataforma de lanzamiento
 

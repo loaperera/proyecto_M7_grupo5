@@ -3,6 +3,7 @@ from matplotlib.patches import Patch
 from matplotlib.widgets import Button, Slider
 import numpy as np
 import physics
+import maths
 
 STYLE = {
     "figsize": (14.5, 8.8),
@@ -27,7 +28,7 @@ def _info_box(ax, x, y, text, edge, bg):
 def dashboard_gui(results=None):
     m = STYLE["margins"]
     fig, ax = plt.subplots(figsize=STYLE["figsize"])
-    fig.canvas.manager.set_window_title("Misión ÍCARO - Dashboard de Telemetría y Dinámica de Vuelo")
+    fig.canvas.manager.set_window_title("Análisis de Trayectoria Balística con resistencia aerodinámica")
     plt.subplots_adjust(left=m["left"], right=m["right"], top=m["top"], bottom=m["bottom"])
 
     state = {"sec": 1, "h": 405.0, "v": 35.0}
