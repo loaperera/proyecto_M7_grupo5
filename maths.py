@@ -9,74 +9,67 @@ def Gauss(A, b):
     return x
 
 def my_Gauss(A, b):
-    # Convertir a matrices flotantes para evitar divisiones enteras
     A = np.array(A, dtype=float)
     b = np.array(b, dtype=float)
     n = len(b)
-    # 1. Crear la matriz aumentada [A | b] para operar juntas
     Ab = np.column_stack((A, b))
-    # 2. Eliminación hacia adelante (hacer ceros por debajo de la diagonal principal)
     for i in range(n):
-        # Pivoteo parcial: buscar el mayor valor absoluto en la columna i (desde la fila i)
         max_row = i + np.argmax(np.abs(Ab[i:, i]))
-        # Intercambiar la fila actual con la fila del pivote máximo
         if max_row != i:
-            Ab[[i, max_row]] = Ab[[max_row, i]] 
-        # Comprobación de matriz singular (evitar división por cero)
+            Ab[[i, max_row]] = Ab[[max_row, i]]
         if np.abs(Ab[i, i]) < 1e-12:
             raise ValueError("La matriz es singular o tiene determinante cero; el sistema no tiene solución única.")
-        # Anular los elementos debajo del pivote en la columna i
         for j in range(i + 1, n):
             factor = Ab[j, i] / Ab[i, i]
             Ab[j, i:] -= factor * Ab[i, i:]
-    # 3. Sustitución hacia atrás (despejar las incógnitas x de abajo hacia arriba)
     x = np.zeros(n)
     for i in range(n - 1, -1, -1):
-        # x[i] = (término independiente - suma de los productos conocidos) / coeficiente diagonal
         suma = np.dot(Ab[i, i+1:n], x[i+1:n])
         x[i] = (Ab[i, -1] - suma) / Ab[i, i]
     return x
 
 def factorizacion_lu(A, b):
-    # Realizar la descomposición LU de la matriz de calibración con pivoteo
-    # Devuelve una tupla con los factores compactos y la información de los pivotes
     lu, piv = lu_factor(A)
-    # Resolver el sistema lineal utilizando la descomposición previa
     x = lu_solve((lu, piv), b)
     return x
 
-def my_Jacobi(A,b): 
+def my_Jacobi(A, b):
+    A = np.asarray(A, dtype=float)
+    b = np.asarray(b, dtype=float)
     N = len(b)
-    x, D, R = np.zeros(N), np.zeros(N), np.zeros((N,N))
-    xn = 1 + x 
+    x, D, R = np.zeros(N), np.zeros(N), np.zeros((N, N))
+    xn = 1 + x
     tolerance = 1e-10
     k, max_iter = 0, 100
-    for i in range(N): 
-     for  j in range(N): 
-       if i==j: 
-          D[i] = A[i,j]
-          R[i,j] = 0 
-       else:
-          R[i,j] = A[i,j]
-    while np.linalg.norm(xn - x) > tolerance  and  k < max_iter: 
-        x = xn
+    for i in range(N):
+        for j in range(N):
+            if i == j:
+                D[i] = A[i, j]
+                R[i, j] = 0.0
+            else:
+                R[i, j] = A[i, j]
+    while np.linalg.norm(xn - x) > tolerance and k < max_iter:
+        x = xn.copy()
         xn = (b - np.dot(R, x)) / D
-    return x 
+        k += 1
+    return xn
 
 def Gauss_Seidel(A, b):
+    A = np.asarray(A, dtype=float)
+    b = np.asarray(b, dtype=float)
     N = len(b)
     x1, x2, b1 = np.zeros(N), np.zeros(N), np.zeros(N)
-    Error, tolerance = 1, 1e-10 
+    Error, tolerance = 1.0, 1e-10
     k, max_iter = 0, 100
-    while Error > tolerance  and  k < max_iter: 
-        x1[:] = x2[:]   # x1=x2 does not work 
+    while Error > tolerance and k < max_iter:
+        x1[:] = x2[:]
         for i in range(N):
-            b1[i] = b[i] - np.dot( A[i, i+1:], x1[i+1:] )  # old values  
+            b1[i] = b[i] - np.dot(A[i, i+1:], x1[i+1:])
         for i in range(N):
-            x2[i]  = ( b1[i] - np.dot( A[i, :i], x2[:i] ) )/ A[i, i] 
-        Error = np.linalg.norm(x2-x1)
+            x2[i] = (b1[i] - np.dot(A[i, :i], x2[:i])) / A[i, i]
+        Error = np.linalg.norm(x2 - x1)
         k += 1
-    return x2   
+    return x2
 
 # Regresión lineal
 
@@ -97,23 +90,19 @@ def polynomial(w, x):
     N = len(w)
     return sum(w[k] * x**(k+1) for k in range(N))
 
-# Interpolación 
+# Interpolación
 
 def interpolacion_vandermonde(x, y, xp):
     n = len(x)
-    # Construimos la matriz de Vandermonde
     V = np.vander(x, N=n, increasing=True)
-    # Resolvemos el sistema V*a = y
     coeficientes = np.linalg.solve(V, y)
-    # Evaluamos el polinomio en xp
     res = np.polynomial.polynomial.polyval(xp, coeficientes)
     return res
-    
+
 def interpolacion_lagrange(x, y, xp):
     n = len(x)
     res = 0.0
     for j in range(n):
-        # Construimos el polinomio base de Lagrange
         L = 1.0
         for i in range(n):
             if i != j:
@@ -122,9 +111,7 @@ def interpolacion_lagrange(x, y, xp):
     return res
 
 def interpolacion_numpy(x, y, xp):
-    # Polinomio interpolante de grado n-1
     coeficientes = np.polyfit(x, y, len(x) - 1)
-    # Evaluamos el polinomio
     res = np.polyval(coeficientes, xp)
     return res
 
@@ -138,10 +125,10 @@ def Derivatives_centrada(t, f):
     N = len(t) - 1
     dt = t[1] - t[0]
     df = np.zeros(N+1)
-    df[0] = ( -3*f[0] + 4*f[1] - f[2] ) / ( 2*dt )
+    df[0] = (-3*f[0] + 4*f[1] - f[2]) / (2*dt)
     for i in range(1, N):
-        df[i] = ( f[i+1] - f[i-1] ) / ( 2*dt )
-    df[N] = ( 3*f[N] - 4*f[N-1] + f[N-2] ) / ( 2*dt )
+        df[i] = (f[i+1] - f[i-1]) / (2*dt)
+    df[N] = (3*f[N] - 4*f[N-1] + f[N-2]) / (2*dt)
     return df
 
 def Derivatives_adelantada(t, f):
@@ -153,9 +140,9 @@ def Derivatives_adelantada(t, f):
     dt = t[1] - t[0]
     df = np.zeros(N+1)
     for i in range(0, N-1):
-        df[i] = ( -3*f[i] + 4*f[i+1] - f[i+2] ) / ( 2*dt )
-    df[N-1] = ( 3*f[N-1] - 4*f[N-2] + f[N-3] ) / ( 2*dt )
-    df[N]   = ( 3*f[N]   - 4*f[N-1] + f[N-2] ) / ( 2*dt )
+        df[i] = (-3*f[i] + 4*f[i+1] - f[i+2]) / (2*dt)
+    df[N-1] = (3*f[N-1] - 4*f[N-2] + f[N-3]) / (2*dt)
+    df[N] = (3*f[N] - 4*f[N-1] + f[N-2]) / (2*dt)
     return df
 
 def Derivatives_retrasada(t, f):
@@ -166,10 +153,10 @@ def Derivatives_retrasada(t, f):
     N = len(t) - 1
     dt = t[1] - t[0]
     df = np.zeros(N+1)
-    df[0] = ( -3*f[0] + 4*f[1] - f[2] ) / ( 2*dt )
-    df[1] = ( -3*f[1] + 4*f[2] - f[3] ) / ( 2*dt )
+    df[0] = (-3*f[0] + 4*f[1] - f[2]) / (2*dt)
+    df[1] = (-3*f[1] + 4*f[2] - f[3]) / (2*dt)
     for i in range(2, N+1):
-        df[i] = ( 3*f[i] - 4*f[i-1] + f[i-2] ) / ( 2*dt )
+        df[i] = (3*f[i] - 4*f[i-1] + f[i-2]) / (2*dt)
     return df
 
 def Derivatives_numpy(t, f):
@@ -181,23 +168,22 @@ def Derivatives_numpy(t, f):
 # Integración numérica
 
 def Numpy_integration(f, t):
-  res = np.trapezoid(f, t)
-  return res
+    res = np.trapezoid(f, t)
+    return res
 
 def partition(a, b, N):
     return np.array([a + (b-a)/N * i for i in range(0, N+1)])
 
 def Simpson_rule(f, a, b, N):
-    x = partition(a,b,N)
+    x = partition(a, b, N)
     y = f(x)
     dx = (b-a)/N
     return dx/3 * (y[0] + y[N] + 4*sum(y[1:N:2]) + 2*sum(y[2:N-1:2]))
 
 def Trapezoidal_rule(f, a, b, N):
-    x = partition(a,b,N)
+    x = partition(a, b, N)
     y = f(x)
     dx = (b-a)/N
-    print(len(y))
     return dx/2 * (y[0] + y[N] + 2*sum(y[1:N]))
 
 # Búsqueda de raíces

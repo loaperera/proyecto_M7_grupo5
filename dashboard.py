@@ -98,13 +98,20 @@ def _style_legend(ax, loc="upper left"):
     return leg
 
 
+def _velocidad_default_ap4():
+    _, _, speed = physics.componentes_velocidad()
+    return float(np.atleast_1d(speed)[0])
+
+
 def dashboard_gui(results=None):
     m = STYLE["margins"]
     fig, ax = plt.subplots(figsize=STYLE["figsize"], facecolor=STYLE["bg_screen"])
     fig.canvas.manager.set_window_title("Análisis de Trayectoria Balística con resistencia aerodinámica")
     plt.subplots_adjust(left=m["left"], right=m["right"], top=m["top"], bottom=m["bottom"])
 
-    state = {"sec": 1, "h": 405.0, "v": 35.0}
+    v_default = _velocidad_default_ap4()
+    state = {"sec": 1, "h": 405.0, "v": v_default}
+
     ax_h = plt.axes([0.45, 0.055, 0.47, 0.035], facecolor=STYLE["bg_panel"])
     slider_h = Slider(
         ax_h,
@@ -125,10 +132,32 @@ def dashboard_gui(results=None):
     for spine in ax_h.spines.values():
         spine.set_color(STYLE["fg_text"])
 
+    v_max = max(100.0, round(v_default * 2.0, 1))
+    ax_v = plt.axes([0.45, 0.055, 0.47, 0.035], facecolor=STYLE["bg_panel"])
+    slider_v = Slider(
+        ax_v,
+        "Velocidad inicial v [m/s]",
+        0.0,
+        v_max,
+        valinit=state["v"],
+        valstep=0.5,
+        color=STYLE["imp_col"],
+    )
+    slider_v.label.set_fontsize(STYLE["f_sld"])
+    slider_v.label.set_fontweight("bold")
+    slider_v.label.set_fontfamily("Lexend")
+    slider_v.label.set_color(STYLE["fg_text"])
+    slider_v.valtext.set_fontsize(STYLE["f_sld"])
+    slider_v.valtext.set_fontfamily("Lexend")
+    slider_v.valtext.set_color(STYLE["fg_text"])
+    for spine in ax_v.spines.values():
+        spine.set_color(STYLE["fg_text"])
+
     def draw():
         ax.clear()
         sec, h_val = state["sec"], state["h"]
         ax_h.set_visible(sec == 3)
+        ax_v.set_visible(sec == 6)
         _style_axes(ax)
 
         if sec == 1:
@@ -358,25 +387,19 @@ def dashboard_gui(results=None):
             )
 
         elif sec == 6:
-            t_cur = np.linspace(5.0, 25.0, 300)
-            t_imp, _, _ = physics.biseccion(lambda t: physics.altitud(t, v=state["v"]), a=5.0, b=30.0)
+            v_cur = state["v"]
+            f = lambda t: physics.altitud(t, v=v_cur)
+            df = lambda t: physics.derivada_altitud(t, v=v_cur)
+            t_imp, _, _ = physics.newton_raphson(f, df, x0=15.0)
             t_imp = float(t_imp)
-            ax.plot(
-                T_TEL,
-                Y_TEL,
-                "o--",
-                color=STYLE["tel_col"],
-                linewidth=2.0,
-                alpha=0.85,
-                label="Telemetría $y_{tel}(t)$",
-            )
+            t_cur = np.linspace(0.0, max(25.0, t_imp * 1.2), 300)
             ax.plot(
                 t_cur,
-                physics.altitud(t_cur, v=state["v"]),
+                physics.altitud(t_cur, v=v_cur),
                 "-",
                 color=STYLE["imp_col"],
                 linewidth=2.6,
-                label=f"Altitud $y(t)$ ($v = {state['v']:.1f}\\ \\mathrm{{m/s}}$)",
+                label=f"Altitud $y(t)$ ($v = {v_cur:.1f}\\ \\mathrm{{m/s}}$)",
             )
             ax.axhline(0.0, color=STYLE["fg_text"], linewidth=1.1)
             ax.scatter(
@@ -386,7 +409,7 @@ def dashboard_gui(results=None):
                 s=160,
                 zorder=6,
                 marker="X",
-                label=f"Bisección: $t = {t_imp:.4f}\\ \\mathrm{{s}}$",
+                label=f"Newton-Raphson: $t = {t_imp:.4f}\\ \\mathrm{{s}}$",
             )
             ax.axvline(t_imp, color=STYLE["imp_col"], linestyle=":", linewidth=1.5, alpha=0.85)
             ax.set_title(
@@ -402,7 +425,7 @@ def dashboard_gui(results=None):
                 ax,
                 0.03,
                 0.35,
-                f"Resultados numéricos\n• Instante de impacto (Bisección): {t_imp:.6f} $\\mathrm{{s}}$",
+                f"Resultados numéricos\n• Instante de impacto (Newton-Raphson): {t_imp:.6f} $\\mathrm{{s}}$",
             )
 
         fig.canvas.draw_idle()
@@ -417,7 +440,7 @@ def dashboard_gui(results=None):
     ]
     buttons = []
     rounded_patches = []
-    
+
     for idx, (sec_num, lbl) in enumerate(btn_specs):
         btn_ax = plt.axes([0.02, 0.78 - idx * 0.125, 0.27, 0.105])
         btn_ax.set_facecolor(STYLE["bg_screen"])
@@ -451,7 +474,8 @@ def dashboard_gui(results=None):
         buttons.append(btn)
 
     slider_h.on_changed(lambda val: (state.update({"h": float(val)}), draw() if state["sec"] == 3 else None))
-    fig._ui_refs = (buttons, slider_h, rounded_patches)
+    slider_v.on_changed(lambda val: (state.update({"v": float(val)}), draw() if state["sec"] == 6 else None))
+    fig._ui_refs = (buttons, slider_h, slider_v, rounded_patches)
     draw()
     plt.show()
 
