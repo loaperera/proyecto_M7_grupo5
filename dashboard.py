@@ -491,3 +491,6 @@ def dashboard_gui(results=None):
     fig._ui_refs = (buttons, slider_h, slider_v, rounded_patches)
     draw()
     plt.show()
+
+if __name__ == "__main__":
+    dashboard_gui()
