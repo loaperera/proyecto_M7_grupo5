@@ -44,6 +44,8 @@ RHO_ISA = np.array([1.225, 1.167, 1.112, 1.058, 1.007, 0.957], dtype=float)
 T_TEL = np.linspace(0, 8, 17)
 Y_TEL = np.array([0, 85, 160, 225, 280, 325, 360, 385, 400, 405, 400, 385, 360, 325, 280, 225, 160], dtype=float)
 
+V_DEFAULT_AP6 = 35.0
+
 
 def _info_box(ax, x, y, text, edge=None, bg=None):
     edge = STYLE["fg_text"] if edge is None else edge
@@ -98,9 +100,20 @@ def _style_legend(ax, loc="upper left"):
     return leg
 
 
-def _velocidad_default_ap4():
-    _, _, speed = physics.componentes_velocidad()
-    return float(np.atleast_1d(speed)[0])
+def _formatear_componentes_tiempo(t_arr, vx, vy, speed):
+    vx = np.asarray(vx, dtype=float)
+    vy = np.asarray(vy, dtype=float)
+    speed = np.asarray(speed, dtype=float)
+    indices_clave = sorted({0, len(t_arr) // 2, len(t_arr) - 1})
+    lineas_t = [
+        f"  t={t_arr[i]:.1f}s: Vx={vx[i]:.2f}, Vy={vy[i]:.2f}, |V|={speed[i]:.2f} m/s"
+        for i in indices_clave
+    ]
+    return (
+        "Resultados numéricos en función de t\n"
+        + "\n".join(lineas_t)
+        + f"\n• |V| mín/máx: {speed.min():.2f} / {speed.max():.2f} m/s"
+    )
 
 
 def dashboard_gui(results=None):
@@ -109,7 +122,7 @@ def dashboard_gui(results=None):
     fig.canvas.manager.set_window_title("Análisis de Trayectoria Balística con resistencia aerodinámica")
     plt.subplots_adjust(left=m["left"], right=m["right"], top=m["top"], bottom=m["bottom"])
 
-    v_default = _velocidad_default_ap4()
+    v_default = V_DEFAULT_AP6
     state = {"sec": 1, "h": 405.0, "v": v_default}
 
     ax_h = plt.axes([0.45, 0.055, 0.47, 0.035], facecolor=STYLE["bg_panel"])
@@ -341,8 +354,8 @@ def dashboard_gui(results=None):
             _info_box(
                 ax,
                 0.03,
-                0.38,
-                "Resultados numéricos\n• $V_x(t)$: derivación numérica de $x(t)$ respecto a $t$\n• $V_y(t)$: derivación numérica de $y(t)$ respecto a $t$\n• Módulo $|V(t)| = \\sqrt{V_x(t)^2 + V_y(t)^2}$ en función de $t$",
+                0.42,
+                _formatear_componentes_tiempo(T_TEL, vx, vy, speed),
             )
 
         elif sec == 5:
@@ -425,7 +438,7 @@ def dashboard_gui(results=None):
                 ax,
                 0.03,
                 0.35,
-                f"Resultados numéricos\n• Instante de impacto (Newton-Raphson): {t_imp:.6f} $\\mathrm{{s}}$",
+                f"Resultados numéricos\n• Velocidad inicial $v$: {v_cur:.2f} $\\mathrm{{m/s}}$\n• Instante de impacto (Newton-Raphson): {t_imp:.6f} $\\mathrm{{s}}$",
             )
 
         fig.canvas.draw_idle()
