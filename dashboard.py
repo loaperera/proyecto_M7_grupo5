@@ -409,7 +409,7 @@ def dashboard_gui(results=None):
                 ax,
                 0.03,
                 0.35,
-                f"Resultados numéricos\n• Velocidad inicial $v$: {v_cur:.2f} $\\mathrm{{m/s}}$\n• Instante de impacto (Newton-Raphson): {t_imp:.6f} $\\mathrm{{s}}$",
+                f"Resultados numéricos\n• Velocidad de descenso límite $v$: {v_cur:.2f} $\\mathrm{{m/s}}$\n• Instante de impacto (Newton-Raphson): {t_imp:.6f} $\\mathrm{{s}}$",
             )
 
         fig.canvas.draw_idle()
