@@ -146,7 +146,7 @@ def dashboard_gui(results=None):
         60.0,
         valinit=state["v"],
         valstep=0.5,
-        color=STYLE["star_alt"],
+        color=STYLE["imp_col"],
     )
     slider_v.label.set_fontsize(STYLE["f_sld"])
     slider_v.label.set_fontweight("bold")
@@ -285,7 +285,7 @@ def dashboard_gui(results=None):
                 s=180,
                 marker="*",
                 zorder=6,
-                label=f"Altitud $h = {h_val:.0f}\\ \\mathrm{{m}}$",
+                label="Altitud $h$",
             )
             ax.axvline(h_val, color=STYLE["star_alt"], linestyle=":", linewidth=1.5, alpha=0.9)
             ax.axhline(rho_q, color=STYLE["star_alt"], linestyle=":", linewidth=1.5, alpha=0.9)
@@ -374,7 +374,7 @@ def dashboard_gui(results=None):
                 p_kw,
                 color=STYLE["sec5_col"],
                 alpha=0.25,
-                label=f"Trabajo $W_{{drag}} = {w_np / 1e3:.2f}\\ \\mathrm{{kJ}}$",
+                label="Trabajo $W_{drag}$",
             )
             ax.set_title(
                 "Apartado 5. Energía disipada por la atmósfera (Integración numérica)",
@@ -405,7 +405,7 @@ def dashboard_gui(results=None):
                 "-",
                 color=STYLE["imp_col"],
                 linewidth=2.6,
-                label=f"Altitud $y(t)$ ($v = {v_cur:.1f}\\ \\mathrm{{m/s}}$)",
+                label="Altitud $y(t)$",
             )
             ax.axhline(0.0, color=STYLE["fg_text"], linewidth=1.1)
             ax.scatter(
@@ -415,7 +415,7 @@ def dashboard_gui(results=None):
                 s=160,
                 zorder=6,
                 marker="X",
-                label=f"Newton-Raphson: $t = {t_imp:.4f}\\ \\mathrm{{s}}$",
+                label="Instante de impacto (Newton-Raphson)",
             )
             ax.axvline(t_imp, color=STYLE["imp_col"], linestyle=":", linewidth=1.5, alpha=0.85)
             ax.set_title(
