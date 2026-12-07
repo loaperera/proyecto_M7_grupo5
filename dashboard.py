@@ -138,10 +138,32 @@ def dashboard_gui(results=None):
     for spine in ax_h.spines.values():
         spine.set_color(STYLE["fg_text"])
 
+    ax_v = plt.axes([0.45, 0.055, 0.47, 0.035], facecolor=STYLE["bg_panel"])
+    slider_v = Slider(
+        ax_v,
+        "Velocidad v [m/s]",
+        20.0,
+        60.0,
+        valinit=state["v"],
+        valstep=0.5,
+        color=STYLE["star_alt"],
+    )
+    slider_v.label.set_fontsize(STYLE["f_sld"])
+    slider_v.label.set_fontweight("bold")
+    slider_v.label.set_fontfamily("Lexend")
+    slider_v.label.set_color(STYLE["fg_text"])
+    slider_v.valtext.set_fontsize(STYLE["f_sld"])
+    slider_v.valtext.set_fontfamily("Lexend")
+    slider_v.valtext.set_color(STYLE["fg_text"])
+    for spine in ax_v.spines.values():
+        spine.set_color(STYLE["fg_text"])
+        
+
     def draw():
         ax.clear()
         sec, h_val = state["sec"], state["h"]
         ax_h.set_visible(sec == 3)
+        ax_v.set_visible(sec == 6) 
         _style_axes(ax)
 
         if sec == 1:
@@ -458,7 +480,8 @@ def dashboard_gui(results=None):
         buttons.append(btn)
 
     slider_h.on_changed(lambda val: (state.update({"h": float(val)}), draw() if state["sec"] == 3 else None))
+    slider_v.on_changed(lambda val: (state.update({"v": float(val)}), draw() if state["sec"] == 6 else None))
 
-    fig._ui_refs = (buttons, slider_h, rounded_patches)
+    fig._ui_refs = (buttons, slider_h, slider_v, rounded_patches)
     draw()
     plt.show()
