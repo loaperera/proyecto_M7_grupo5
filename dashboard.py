@@ -1,9 +1,11 @@
+from data import q_tunel as Q_TUNEL, F_drag_tunel as F_DRAG_TUNEL, altitudes_isa as ALT_ISA, densidades_isa as RHO_ISA, t_tel as T_TEL, V_DEFAULT_AP6
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Patch
 from matplotlib.widgets import Button, Slider
 import numpy as np
 import physics
 import maths
+
 
 plt.rcParams["font.family"] = "sans-serif"
 plt.rcParams["font.sans-serif"] = ["Lexend", "DejaVu Sans", "Arial", "sans-serif"]
@@ -36,15 +38,6 @@ STYLE = {
     "tel_col": "#a1fff4",
     "imp_col": "#fc86a1",
 }
-
-Q_TUNEL = np.array([500, 1000, 1500, 2000, 2500, 3000], dtype=float)
-F_DRAG_TUNEL = np.array([12.1, 25.3, 37.8, 51.0, 62.5, 76.2], dtype=float)
-ALT_ISA = np.array([0, 500, 1000, 1500, 2000, 2500], dtype=float)
-RHO_ISA = np.array([1.225, 1.167, 1.112, 1.058, 1.007, 0.957], dtype=float)
-T_TEL = np.linspace(0, 8, 17)
-Y_TEL = np.array([0, 85, 160, 225, 280, 325, 360, 385, 400, 405, 400, 385, 360, 325, 280, 225, 160], dtype=float)
-
-V_DEFAULT_AP6 = 35.0
 
 
 def _info_box(ax, x, y, text, edge=None, bg=None):
