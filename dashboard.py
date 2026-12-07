@@ -245,10 +245,10 @@ def dashboard_gui(results=None):
 
         elif sec == 3:
             h_fine = np.linspace(ALT_ISA.min(), ALT_ISA.max(), 200)
-            rho_q = float(physics.interpolacion_numpy(ALT_ISA, RHO_ISA, h_val))
+            rho_q = float(physics.interpolacion_vandermonde(ALT_ISA, RHO_ISA, h_val))
             ax.plot(
                 h_fine,
-                physics.interpolacion_numpy(ALT_ISA, RHO_ISA, h_fine),
+                physics.interpolacion_vandermonde(ALT_ISA, RHO_ISA, h_fine),
                 color=STYLE["interp_line"],
                 linewidth=2.5,
                 label="Curva interpolada $\\rho(h)$",
