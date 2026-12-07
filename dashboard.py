@@ -34,7 +34,7 @@ STYLE = {
     "vx_col": "#83d6f7",
     "vy_col": "#fcc33d",
     "v_mod_col": "#87f783",
-    "sec5_col": "#d679f7",
+    "sec5_col": "#3100e0",
     "tel_col": "#a1fff4",
     "imp_col": "#fc86a1",
 }
