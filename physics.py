@@ -1,5 +1,5 @@
 import numpy as np
-from maths import Gauss, Numpy_regression, interpolacion_numpy, Derivatives_numpy, Numpy_integration, newton_raphson
+from maths import Gauss, Numpy_regression, interpolacion_vandermonde, Derivatives_numpy, Numpy_integration, newton_raphson
 
 # Calibración de la plataforma de lanzamiento
 
@@ -23,7 +23,7 @@ def densidad_aire_apogeo():
     altitudes_isa = np.array([0, 500, 1000, 1500, 2000, 2500])
     densidades_isa = np.array([1.225, 1.167, 1.112, 1.058, 1.007, 0.957])
     h_apogeo = 405.0
-    rho_apogeo = interpolacion_numpy(altitudes_isa, densidades_isa, h_apogeo)
+    rho_apogeo = interpolacion_vandermonde(altitudes_isa, densidades_isa, h_apogeo)
     return rho_apogeo
 
 # Cinemática a partir de telemetría
