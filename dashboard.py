@@ -283,7 +283,7 @@ def dashboard_gui(results=None):
                 [rho_q],
                 color=STYLE["star_alt"],
                 s=180,
-                marker="*",
+                marker="d",
                 zorder=6,
                 label="Altitud $h$",
             )
