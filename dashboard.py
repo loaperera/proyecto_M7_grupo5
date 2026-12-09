@@ -23,7 +23,7 @@ STYLE = {
     "bg_screen": "#171717",
     "bg_panel": "#373738",
     "fg_text": "#f5f2f3",
-    "ax_long": "#2afe00",
+    "ax_long": "#419e2e",
     "ax_horiz": "#ff0099",
     "ax_vert": "#10fff7",
     "reg_line": "#ebff36",
