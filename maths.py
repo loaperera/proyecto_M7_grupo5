@@ -81,7 +81,7 @@ def Numpy_regression(x, y):
 def Vandermonde(x, N, M):
     return np.array([[x[j]**i for i in range(1, N+1)] for j in range(M)])
 
-def my_regression(x, y, N):
+def my_regression(x, y, N):   #meter my_Gauss para resolver el sistema
     M = len(x)
     A = Vandermonde(x, N, M)
     return np.linalg.solve(np.dot(A.T, A), np.dot(A.T, y))
