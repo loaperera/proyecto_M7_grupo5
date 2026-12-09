@@ -32,6 +32,17 @@ from physics import (
     derivada_altitud,
     calcular_instante_impacto,
 )
+from data import (
+    M_calib,
+    V_medido,
+    q_tunel,
+    F_drag_tunel,
+    altitudes_isa,
+    densidades_isa,
+    t_tel,
+    x_tel,
+    y_tel,
+) 
 
 
 def validation(valores, tol=1e-3, rtol=0.0):
@@ -67,12 +78,6 @@ def decimales_comunes(valores, max_dec=10):
 
 # 1. Calibración de la plataforma de lanzamiento
 def datos_apartado_1():
-    M_calib = np.array([
-        [1.05, 0.02, -0.01],
-        [0.01, 0.98, 0.03],
-        [-0.02, 0.01, 1.02],
-    ])
-    V_medido = np.array([15.2, -4.5, 98.1])
     return [
         resolver_acelerometro(),
         Gauss(M_calib, V_medido),
@@ -89,8 +94,6 @@ def validation_resolver_acelerometro(tol=1e-3, rtol=0.0):
 
 # 2. Caracterización aerodinámica
 def datos_apartado_2():
-    q_tunel = np.array([500, 1000, 1500, 2000, 2500, 3000], dtype=float)
-    F_drag_tunel = np.array([12.1, 25.3, 37.8, 51.0, 62.5, 76.2], dtype=float)
     return [
         calcular_parametro_CDA(),
         my_regression(q_tunel, F_drag_tunel, N=1)[0],
@@ -104,8 +107,6 @@ def validation_calcular_parametro_CDA(tol=1e-3, rtol=0.0):
 
 # 3. Modelo atmosférico local
 def datos_apartado_3():
-    altitudes_isa = np.array([0, 500, 1000, 1500, 2000, 2500], dtype=float)
-    densidades_isa = np.array([1.225, 1.167, 1.112, 1.058, 1.007, 0.957], dtype=float)
     h_apogeo = 405.0
     return [
         densidad_aire_apogeo(),
@@ -121,10 +122,6 @@ def validation_densidad_aire_apogeo(tol=1e-3, rtol=0.0):
 
 # 4. Cinemática a partir de telemetría
 def datos_apartado_4():
-    t_tel = np.linspace(0, 8, 17)
-    x_tel = np.array([0, 48, 93, 137, 178, 218, 256, 292, 326, 359, 390, 419, 448, 474, 500, 524, 547], dtype=float)
-    y_tel = np.array([0, 85, 160, 225, 280, 325, 360, 385, 400, 405, 400, 385, 360, 325, 280, 225, 160], dtype=float)
-
     vx_ref, vy_ref, v_ref = componentes_velocidad()
 
     vx_cent = Derivatives_centrada(t_tel, x_tel)
@@ -161,7 +158,7 @@ def validation_componentes_velocidad(tol=5.0, rtol=0.05):
 
 # 5. Energía disipada por la atmósfera
 def datos_apartado_5():
-    t = np.linspace(0, 8, 17)
+    t = t_tel
     N = len(t) - 1
     f_vals = f_drag(t)
     return [
