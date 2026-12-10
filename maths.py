@@ -8,7 +8,7 @@ from scipy.optimize import root_scalar
 # Sistemas lineales
 
 def Gauss(A, b):
-    x = np.linalg.solve(A, b)
+    x = solve(A, b)
     return x
 
 def my_Gauss(A, b):
