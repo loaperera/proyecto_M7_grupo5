@@ -4,11 +4,9 @@ from matplotlib.patches import FancyBboxPatch, Patch
 from matplotlib.widgets import Button, Slider
 import numpy as np
 import physics
-import maths
-
 
 plt.rcParams["font.family"] = "sans-serif"
-plt.rcParams["font.sans-serif"] = ["Lexend", "DejaVu Sans", "Arial", "sans-serif"]
+plt.rcParams["font.sans-serif"] = ["Calibri","DejaVu Sans", "sans-serif"]
 
 STYLE = {
     "figsize": (14.5, 8.8),
@@ -49,7 +47,7 @@ def _info_box(ax, x, y, text, edge=None, bg=None):
         text,
         transform=ax.transAxes,
         fontsize=STYLE["f_info"],
-        fontfamily="Lexend",
+        fontfamily="Calibri",
         color=STYLE["fg_text"],
         va="top",
         bbox={
@@ -66,13 +64,13 @@ def _style_axes(ax):
     ax.set_facecolor(STYLE["bg_panel"])
     ax.tick_params(axis="both", colors=STYLE["fg_text"], labelsize=STYLE["f_tick"])
     for lbl in ax.get_xticklabels() + ax.get_yticklabels():
-        lbl.set_fontfamily("Lexend")
+        lbl.set_fontfamily("Calibri")
     ax.xaxis.label.set_color(STYLE["fg_text"])
-    ax.xaxis.label.set_fontfamily("Lexend")
+    ax.xaxis.label.set_fontfamily("Calibri")
     ax.yaxis.label.set_color(STYLE["fg_text"])
-    ax.yaxis.label.set_fontfamily("Lexend")
+    ax.yaxis.label.set_fontfamily("Calibri")
     ax.title.set_color(STYLE["fg_text"])
-    ax.title.set_fontfamily("Lexend")
+    ax.title.set_fontfamily("Calibri")
     for spine in ax.spines.values():
         spine.set_color(STYLE["fg_text"])
         spine.set_linewidth(1.1)
@@ -89,7 +87,7 @@ def _style_legend(ax, loc="upper left"):
     )
     for txt in leg.get_texts():
         txt.set_color(STYLE["fg_text"])
-        txt.set_fontfamily("Lexend")
+        txt.set_fontfamily("Calibri")
     return leg
 
 
@@ -130,10 +128,10 @@ def dashboard_gui(results=None):
     )
     slider_h.label.set_fontsize(STYLE["f_sld"])
     slider_h.label.set_fontweight("bold")
-    slider_h.label.set_fontfamily("Lexend")
+    slider_h.label.set_fontfamily("Calibri")
     slider_h.label.set_color(STYLE["fg_text"])
     slider_h.valtext.set_fontsize(STYLE["f_sld"])
-    slider_h.valtext.set_fontfamily("Lexend")
+    slider_h.valtext.set_fontfamily("Calibri")
     slider_h.valtext.set_color(STYLE["fg_text"])
     for spine in ax_h.spines.values():
         spine.set_color(STYLE["fg_text"])
@@ -150,10 +148,10 @@ def dashboard_gui(results=None):
     )
     slider_v.label.set_fontsize(STYLE["f_sld"])
     slider_v.label.set_fontweight("bold")
-    slider_v.label.set_fontfamily("Lexend")
+    slider_v.label.set_fontfamily("Calibri")
     slider_v.label.set_color(STYLE["fg_text"])
     slider_v.valtext.set_fontsize(STYLE["f_sld"])
-    slider_v.valtext.set_fontfamily("Lexend")
+    slider_v.valtext.set_fontfamily("Calibri")
     slider_v.valtext.set_color(STYLE["fg_text"])
     for spine in ax_v.spines.values():
         spine.set_color(STYLE["fg_text"])
@@ -201,7 +199,7 @@ def dashboard_gui(results=None):
             )
             for txt in ax.get_legend().get_texts():
                 txt.set_color(STYLE["fg_text"])
-                txt.set_fontfamily("Lexend")
+                txt.set_fontfamily("Calibri")
             for b, val in zip(bars, a):
                 ax.text(
                     b.get_x() + b.get_width() / 2.0,
@@ -210,7 +208,7 @@ def dashboard_gui(results=None):
                     ha="center",
                     va="bottom",
                     fontsize=STYLE["f_tick"],
-                    fontfamily="Lexend",
+                    fontfamily="Calibri",
                     fontweight="bold",
                     color=STYLE["fg_text"],
                 )
@@ -471,7 +469,7 @@ def dashboard_gui(results=None):
         btn = Button(btn_ax, lbl, color=STYLE["bg_panel"], hovercolor="#4a4a4c")
         btn.ax.patch.set_visible(False)
         btn.label.set_fontsize(STYLE["f_btn"])
-        btn.label.set_fontfamily("Lexend")
+        btn.label.set_fontfamily("Calibri")
         btn.label.set_fontweight("bold")
         btn.label.set_color(STYLE["fg_text"])
         btn.label.set_wrap(True)

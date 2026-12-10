@@ -1,6 +1,9 @@
 import numpy as np
 import scipy
 from scipy.linalg import lu_factor, lu_solve, solve
+from scipy.interpolate import lagrange
+from scipy.integrate import trapezoid
+from scipy.optimize import root_scalar
 
 # Sistemas lineales
 
@@ -115,6 +118,11 @@ def interpolacion_numpy(x, y, xp):
     res = np.polyval(coeficientes, xp)
     return res
 
+def interpolacion_scipy(x, y, xp):
+    polinomio = lagrange(x, y)
+    res = polinomio(xp)
+    return res
+
 # Derivación numérica
 
 def Derivatives_centrada(t, f):
@@ -168,7 +176,7 @@ def Derivatives_numpy(t, f):
 # Integración numérica
 
 def Numpy_integration(f, t):
-    res = np.trapezoid(f, t)
+    res = trapezoid(f, t)
     return res
 
 def partition(a, b, N):
@@ -235,3 +243,11 @@ def secante(f, x0, x1, tol=1e-10, itmax=100):
             return x1, historial, it
     print("Aviso: la secante no convergio en", itmax, "iteraciones")
     return x1, historial, itmax
+
+
+def Scipy_root(f, a=None, b=None, df=None, x0=None, tol=1e-10, itmax=200):
+    if df is None:
+        res = root_scalar(f, bracket=[a, b], method='bisect', xtol=tol, maxiter=itmax)
+    else:
+        res = root_scalar(f, x0=x0, fprime=df, method='newton', xtol=tol, maxiter=itmax)
+    return res.root, res.root_history, res.iterations

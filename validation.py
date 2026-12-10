@@ -1,6 +1,7 @@
 import numpy as np
 from maths import (
     Gauss,
+    Scipy_root,
     my_Gauss,
     factorizacion_lu,
     my_Jacobi,
@@ -10,6 +11,7 @@ from maths import (
     interpolacion_numpy,
     interpolacion_vandermonde,
     interpolacion_lagrange,
+    interpolacion_scipy,
     Derivatives_numpy,
     Derivatives_centrada,
     Derivatives_adelantada,
@@ -20,6 +22,7 @@ from maths import (
     newton_raphson,
     biseccion,
     secante,
+    Scipy_root,
 )
 from physics import (
     resolver_acelerometro,
@@ -113,6 +116,7 @@ def datos_apartado_3():
         interpolacion_numpy(altitudes_isa, densidades_isa, h_apogeo),
         interpolacion_vandermonde(altitudes_isa, densidades_isa, h_apogeo),
         interpolacion_lagrange(altitudes_isa, densidades_isa, h_apogeo),
+        interpolacion_scipy(altitudes_isa, densidades_isa, h_apogeo)
     ]
 
 
@@ -181,57 +185,9 @@ def datos_apartado_6(v=35.0, x0=15.0):
     t_nr, _, _ = newton_raphson(f, df, x0=x0)
     t_bis, _, _ = biseccion(f, 5.0, 25.0)
     t_sec, _, _ = secante(f, x0 - 1.0, x0)
+    t_scipy, _, _ = Scipy_root(f, a=5.0, b=25.0, x0=x0, df=df)
     return [t_ref, t_nr, t_bis, t_sec]
 
 
 def validation_calcular_instante_impacto(v=35.0, x0=15.0, tol=1e-3, rtol=0.0):
     return bool(validation(datos_apartado_6(v=v, x0=x0), tol=tol, rtol=rtol))
-
-
-if __name__ == "__main__":
-    # Apartado 1
-    if validation_resolver_acelerometro():
-        sol_1 = decimales_comunes(datos_apartado_1())
-        print(f"Apartado 1: La aceleración es a = {sol_1} m/s² para todos los métodos comprobados")
-    else:
-        print("La validación del apartado 1 ha fallado (False)")
-
-    # Apartado 2
-    if validation_calcular_parametro_CDA():
-        sol_2 = decimales_comunes(datos_apartado_2())
-        print(f"Apartado 2: El parámetro es CDA = {sol_2} m² para todos los métodos comprobados")
-    else:
-        print("La validación del apartado 2 ha fallado (False)")
-
-    # Apartado 3
-    if validation_densidad_aire_apogeo():
-        sol_3 = decimales_comunes(datos_apartado_3())
-        print(f"Apartado 3: La densidad del aire en el apogeo es ρ = {sol_3} kg/m³ para todos los métodos comprobados")
-    else:
-        print("La validación del apartado 3 ha fallado (False)")
-
-    # Apartado 4
-    if validation_componentes_velocidad():
-        vxs, vys, vs = datos_apartado_4()
-        sol_4 = (
-            f"Vx={decimales_comunes(vxs)}, "
-            f"Vy={decimales_comunes(vys)}, "
-            f"V={decimales_comunes(vs)}"
-        )
-        print(f"Apartado 4: Las componentes de la velocidad son {sol_4} m/s para todos los métodos comprobados")
-    else:
-        print("La validación del apartado 4 ha fallado (False)")
-
-    # Apartado 5
-    if validation_trabajo_total():
-        sol_5 = decimales_comunes(datos_apartado_5())
-        print(f"Apartado 5: El trabajo total es W = {sol_5} J para todos los métodos comprobados")
-    else:
-        print("La validación del apartado 5 ha fallado (False)")
-
-    # Apartado 6
-    if validation_calcular_instante_impacto():
-        sol_6 = decimales_comunes(datos_apartado_6())
-        print(f"Apartado 6: El instante de impacto es t = {sol_6} s para todos los métodos comprobados")
-    else:
-        print("La validación del apartado 6 ha fallado (False)")
