@@ -250,4 +250,4 @@ def Scipy_root(f, a=None, b=None, df=None, x0=None, tol=1e-10, itmax=200):
         res = root_scalar(f, bracket=[a, b], method='bisect', xtol=tol, maxiter=itmax)
     else:
         res = root_scalar(f, x0=x0, fprime=df, method='newton', xtol=tol, maxiter=itmax)
-    return res.root, res.root_history, res.iterations
+    return res.root, None, res.iterations

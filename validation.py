@@ -186,7 +186,7 @@ def datos_apartado_6(v=35.0, x0=15.0):
     t_bis, _, _ = biseccion(f, 5.0, 25.0)
     t_sec, _, _ = secante(f, x0 - 1.0, x0)
     t_scipy, _, _ = Scipy_root(f, a=5.0, b=25.0, x0=x0, df=df)
-    return [t_ref, t_nr, t_bis, t_sec]
+    return [t_ref, t_nr, t_bis, t_sec, t_scipy]
 
 
 def validation_calcular_instante_impacto(v=35.0, x0=15.0, tol=1e-3, rtol=0.0):
